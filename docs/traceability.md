@@ -8,8 +8,8 @@ Maps each requirement in [requirements.md](./requirements.md) to the code that i
 
 | ID | Requirement | Implemented in | Tested in | Status | Notes |
 |---|---|---|---|---|---|
-| REQ-001 | Vue 3 + TypeScript | — | — | ⏳ | |
-| REQ-002 | `<script setup lang="ts">` | — | — | ⏳ | |
+| REQ-001 | Vue 3 + TypeScript | `package.json`, `tsconfig.app.json` (strict) | `npm run type-check` (CI) | ✅ | |
+| REQ-002 | `<script setup lang="ts">` | `src/App.vue`, `src/views/HomeView.vue` | — | 🟡 | Applies to every new component; re-checked in Phase 10 |
 | REQ-003 | Reusable composables | — | — | ⏳ | |
 | REQ-004 | Vue Router (Home / Details / Favorites) | — | — | ⏳ | |
 | REQ-005 | Pinia favorites store | — | — | ⏳ | |
@@ -37,14 +37,14 @@ Maps each requirement in [requirements.md](./requirements.md) to the code that i
 | REQ-022 | Simulated latency | — | — | ⏳ | |
 | REQ-023 | Simulated failures | — | — | ⏳ | Query or movie ID `error` triggers a server error (Phase 3) |
 | REQ-024 | Clean, modular, documented code | — | — | ⏳ | |
-| REQ-025 | Linting / formatting | — | — | ⏳ | |
+| REQ-025 | Linting / formatting | `eslint.config.ts`, `.oxlintrc.json`, `.prettierrc.json` | `npm run lint`, `format:check` (CI) | ✅ | |
 
 ## Boosters
 
 | ID | Requirement | Implemented in | Tested in | Status | Notes |
 |---|---|---|---|---|---|
 | REQ-026 | Axios | — | — | ⏳ | Phase 3, via axios-mock-adapter (D-001) |
-| REQ-027 | sit-onyx + icons | — | — | ⏳ | Phase 1 (D-002) |
+| REQ-027 | sit-onyx + icons | `src/main.ts`, `src/views/HomeView.vue` | `src/__tests__/App.spec.ts` | 🟡 | Set up in Phase 1 (D-002); used by every feature phase |
 | REQ-028 | Pagination | — | — | ⏳ | API envelope from Phase 3 (D-004) |
 | REQ-029 | Advanced filters | — | — | ⏳ | |
 | REQ-030 | Vitest + test-utils tests | — | — | ⏳ | |

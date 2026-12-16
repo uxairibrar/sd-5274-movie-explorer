@@ -9,6 +9,11 @@ dist-ssr/
 # Test & coverage
 coverage/
 *.lcov
+__screenshots__/
+
+# Tool caches
+.eslintcache
+*.timestamp-*-*.mjs
 
 # Logs
 logs/

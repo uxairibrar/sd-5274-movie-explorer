@@ -2,7 +2,7 @@
 
 A Vue 3 + TypeScript application to search for movies, view their details and keep a list of favorites. Movie data comes from a simulated (mock) API.
 
-> **Status:** project foundation. The Vue application has not been initialised yet, see the [roadmap](docs/roadmap.md).
+> **Status:** application foundation in progress. The app runs with a placeholder page; features follow the [roadmap](docs/roadmap.md).
 
 ## Features (planned)
 
@@ -26,22 +26,21 @@ The full list is in [docs/requirements.md](docs/requirements.md).
 | HTTP / mock API | Axios + axios-mock-adapter |
 | Build | Vite |
 | Testing | Vitest + @vue/test-utils |
-| Linting | ESLint + Prettier |
+| Linting / formatting | oxlint + ESLint, Prettier |
+| CI | GitHub Actions |
 
 ## Getting started
 
-_Added once the Vue application is initialised._
-
 ### Prerequisites
 
-- Node.js (version will be pinned during application setup)
-- npm
+- **Node.js 22** (≥ 22.18; the version is pinned in [`.nvmrc`](.nvmrc), so `nvm use` picks it up). sit-onyx recommends ≥ 22.24.
+- npm (comes with Node.js)
 
 ### Install and run
 
 ```bash
-npm install
-npm run dev
+npm ci          # install the exact versions from package-lock.json
+npm run dev     # start the dev server at http://localhost:5173
 ```
 
 ### Scripts
@@ -49,12 +48,19 @@ npm run dev
 | Command | Description |
 |---|---|
 | `npm run dev` | Start the dev server |
-| `npm run build` | Type-check and build for production |
-| `npm run preview` | Preview the production build |
-| `npm run type-check` | Run `vue-tsc` |
-| `npm run lint` | Lint the code |
-| `npm run format` | Format with Prettier |
-| `npm run test` | Run unit and component tests |
+| `npm run build` | Type-check and build for production (output in `dist/`) |
+| `npm run preview` | Serve the production build locally |
+| `npm run type-check` | Type-check with `vue-tsc` |
+| `npm run lint` | Lint with oxlint and ESLint (no changes) |
+| `npm run lint:fix` | Lint and fix what can be fixed automatically |
+| `npm run format` | Format `src/` with Prettier |
+| `npm run format:check` | Check formatting without changing files |
+| `npm run test` | Run unit and component tests once |
+| `npm run test:watch` | Run tests in watch mode |
+
+### Continuous integration
+
+Every push and pull request to `develop` or `main` runs lint, format check, type-check, tests and build on Node 22 ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
 
 ## Workflow
 
