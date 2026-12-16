@@ -1,0 +1,49 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-ssr/
+*.local
+
+# Test & coverage
+coverage/
+*.lcov
+__screenshots__/
+
+# Tool caches
+.eslintcache
+*.timestamp-*-*.mjs
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Editor / OS
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.suo
+*.sw?
+.DS_Store
+Thumbs.db
+
+# TypeScript
+*.tsbuildinfo
+
+# Claude Code (personal settings only; shared settings are committed)
+.claude/settings.local.json
+
+# Private task material (not for the public repo)
+docs/task-brief.pdf
+initial.md

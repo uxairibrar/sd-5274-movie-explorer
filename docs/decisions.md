@@ -1,0 +1,114 @@
+# Decisions
+
+Short records of the main design choices: what was decided and why. Each entry links to the requirements it affects ([requirements.md](./requirements.md)).
+
+**Status:** `Proposed` (still open) · `Accepted` · `Superseded by D-xxx`
+
+---
+
+## D-001: Mock API approach
+
+**Status:** Accepted
+**Related:** REQ-006, REQ-022, REQ-023, REQ-026
+
+**Context:** The brief allows either `setTimeout`-based functions or `axios-mock-adapter`.
+
+**Options:**
+- **axios-mock-adapter:** the API layer is shaped like real HTTP (status codes, interceptors, errors), and moving to a real backend only means removing the mock. Adds Axios as a dependency.
+- **`setTimeout` promises:** no dependencies and very simple, but it doesn't look like real HTTP, and swapping in a real API later means rewriting the API layer.
+
+**Decision:** `axios-mock-adapter` on top of a shared Axios instance.
+
+**Why:** The UI and composables use the same code path they would use with a real backend; errors arrive as real HTTP statuses (e.g. 404 for an unknown ID). It also covers the optional Axios booster (REQ-026) at no extra cost.
+
+---
+
+## D-002: Design system
+
+**Status:** Accepted
+**Related:** REQ-027, REQ-034
+
+**Context:** The brief suggests sit-onyx + @sit-onyx/icons (the company's internal design system), plain SCSS, or another UI library. It is optional, so REQ-027 stays a Booster in `requirements.md`.
+
+**Options:**
+- **sit-onyx:** matches the reviewers' own stack and comes with accessible components, at the cost of time spent learning its API.
+- **Plain SCSS:** full control, but more UI code to write and maintain, and accessibility is entirely our responsibility.
+
+**Decision:** Use sit-onyx and @sit-onyx/icons, installed and configured in Phase 1.
+
+**Why:**
+- It is the reviewing team's own design system, so the code reads like their code.
+- Accessible inputs, buttons and feedback components support REQ-034.
+- Adding it in Phase 1 avoids rebuilding the UI later.
+
+**Consequences:** Phase 1 must confirm that onyx components render in Vitest (plugin and CSS setup) before feature work depends on them. Custom SCSS is limited to layout and small adjustments.
+
+---
+
+## D-003: Shape of stored favorites
+
+**Status:** Accepted
+**Related:** REQ-005, REQ-015, REQ-017
+
+**Context:** The Favorites page must show basic details (title, poster, release date), and favorites must survive a reload.
+
+**Options:**
+- **Store movie summaries:** the Favorites page renders straight from the store, but the stored copy can go stale.
+- **Store IDs only:** the smallest possible storage, but the Favorites page needs one details request per movie, each with its own loading and error state.
+
+**Decision:** Store `MovieSummary` objects (`id`, `title`, `posterUrl`, `releaseDate`), not just IDs.
+
+**Why:** The Favorites page renders straight from the store, with no extra requests and no loading or error state per item. The stored copy can go stale, which doesn't matter with static mock data.
+
+---
+
+## D-004: Paginated response envelope from the start
+
+**Status:** Accepted
+**Related:** REQ-006, REQ-028
+
+**Context:** Pagination (REQ-028) is a booster. If search first returns a plain `MovieSummary[]`, adding pagination later changes the API's return type and every consumer of it (API function, composable, view, tests).
+
+**Options:**
+- **Plain array now, envelope later:** the simplest code today, but a breaking change across layers if pagination is built.
+- **Envelope now:** `searchMovies` returns `Paginated<MovieSummary>` (`{ items, total, page, pageSize }`) from Phase 3, with one large page until pagination is built.
+
+**Decision:** Return the envelope from Phase 3.
+
+**Why:** It costs a few lines now and turns the pagination booster into a UI-only change (page size and Previous/Next controls). It is also the shape a real search API would have.
+
+---
+
+## D-005: Search state in the URL is core scope
+
+**Status:** Accepted
+**Related:** REQ-008, REQ-021, REQ-032
+
+**Context:** REQ-032 (query and page in the URL) is listed as a booster. It decides where the search query lives: a local ref, or `route.query`. That is the core of `useMovieSearch`.
+
+**Options:**
+- **Local ref now, URL later:** Phase 6 is slightly simpler, but `useMovieSearch` and its tests have to be restructured when the booster is added.
+- **URL as the source of truth from Phase 6:** the debounced query (and page) are written to `route.query` with `router.replace`, and the search reacts to `route.query`.
+
+**Decision:** Build URL state as part of Phase 6.
+
+**Why:** The extra work is small when done first and expensive later. Reload, back and shareable links also make the search feel finished, which matters to reviewers. REQ-032 stays a Booster in `requirements.md` because the brief lists it as optional.
+
+---
+
+<!-- Template
+
+## D-00X: Title
+
+**Status:** Proposed
+**Related:** REQ-xxx
+
+**Context:** Why a decision is needed.
+
+**Options:** The alternatives considered.
+
+**Decision:** What was chosen.
+
+**Why:** The reasoning and trade-offs.
+
+-->
