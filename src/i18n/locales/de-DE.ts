@@ -8,6 +8,19 @@ const deDE: MessageSchema = {
   home: {
     intro: 'Suche nach Filmen, sieh dir Details an und speichere deine Favoriten.',
   },
+  details: {
+    title: 'Filmdetails',
+    placeholder: 'Details zu „{id}“ folgen bald.',
+  },
+  favorites: {
+    title: 'Favoriten',
+    placeholder: 'Deine Lieblingsfilme erscheinen hier.',
+  },
+  notFound: {
+    title: 'Seite nicht gefunden',
+    description: 'Die gesuchte Seite gibt es nicht.',
+    backToSearch: 'Zurück zur Suche',
+  },
   errors: {
     network: 'Keine Verbindung. Prüfe deine Internetverbindung und versuche es erneut.',
     notFound: 'Das Gesuchte wurde nicht gefunden.',

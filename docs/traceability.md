@@ -47,7 +47,7 @@ Maps each requirement in [requirements.md](./requirements.md) to the code that i
 | REQ-027 | sit-onyx + icons | `src/main.ts`, `src/views/HomeView.vue` | `src/__tests__/App.spec.ts` | 🟡 | Set up in Phase 1 (D-002); used by every feature phase |
 | REQ-028 | Pagination | — | — | ⏳ | API envelope from Phase 3 (D-004) |
 | REQ-029 | Advanced filters | — | — | ⏳ | Dataset already has genres (`MOVIE_GENRES`), release dates and ratings (Phase 2) |
-| REQ-030 | Vitest + test-utils tests | `vitest.config.ts`, `src/__tests__/setup.ts` | `src/__tests__/App.spec.ts`, `src/i18n/__tests__/detectLocale.spec.ts`, `src/api/mock/__tests__/movies.spec.ts` | 🟡 | Tests are added with each phase; coverage reviewed in Phase 10 |
+| REQ-030 | Vitest + test-utils tests | `vitest.config.ts`, `src/__tests__/setup.ts` | `src/__tests__/App.spec.ts`, `src/i18n/__tests__/detectLocale.spec.ts`, `src/api/mock/__tests__/movies.spec.ts`, `src/api/__tests__/errors.spec.ts`, `src/api/__tests__/movieApi.spec.ts` | 🟡 | Tests are added with each phase; coverage reviewed in Phase 10 |
 | REQ-031 | vue-i18n | `src/i18n/`, `src/main.ts` | `src/i18n/__tests__/detectLocale.spec.ts` | 🟡 | `en-US` and `de-DE` set up and synced with onyx; UI strings move into locale files as components are built (#17) |
 | REQ-032 | Search state in URL | — | — | ⏳ | Core scope, Phase 6 (D-005) |
 | REQ-033 | Cross-tab favorites sync | — | — | ⏳ | |
