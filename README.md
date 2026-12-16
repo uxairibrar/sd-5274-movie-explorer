@@ -57,6 +57,7 @@ npm run dev     # start the dev server at http://localhost:5173
 | `npm run format:check` | Check formatting without changing files |
 | `npm run test` | Run unit and component tests once |
 | `npm run test:watch` | Run tests in watch mode |
+| `npm run generate:posters` | Regenerate the SVG placeholder posters in `public/posters/` from the mock dataset |
 
 ### Continuous integration
 

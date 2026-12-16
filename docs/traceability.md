@@ -11,10 +11,10 @@ Maps each requirement in [requirements.md](./requirements.md) to the code that i
 | REQ-001 | Vue 3 + TypeScript | `package.json`, `tsconfig.app.json` (strict) | `npm run type-check` (CI) | ✅ | |
 | REQ-002 | `<script setup lang="ts">` | `src/App.vue`, `src/views/HomeView.vue` | — | 🟡 | Applies to every new component; re-checked in Phase 10 |
 | REQ-003 | Reusable composables | — | — | ⏳ | |
-| REQ-004 | Vue Router (Home / Details / Favorites) | — | — | ⏳ | |
+| REQ-004 | Vue Router (Home / Details / Favorites) | `src/router/index.ts` | — | 🟡 | Only the placeholder `home` route exists; Details, Favorites and not-found routes in Phase 4 |
 | REQ-005 | Pinia favorites store | — | — | ⏳ | |
-| REQ-006 | Simulated movie API | — | — | ⏳ | |
-| REQ-007 | README (run, test, lint, deps) | — | — | ⏳ | |
+| REQ-006 | Simulated movie API | `src/types/movie.ts`, `src/api/mock/movies.ts`, `public/posters/` | `src/api/mock/__tests__/movies.spec.ts` | 🟡 | Phase 2: domain types and a 50-movie dataset with generated SVG posters (`npm run generate:posters`). Search and details endpoints follow in Phase 3 |
+| REQ-007 | README (run, test, lint, deps) | `README.md` (Getting started, Scripts) | — | 🟡 | Setup and scripts documented; finalised in Phase 11 |
 
 ## Core
 
@@ -32,7 +32,7 @@ Maps each requirement in [requirements.md](./requirements.md) to the code that i
 | REQ-017 | localStorage persistence | — | — | ⏳ | |
 | REQ-018 | Invalid movie ID handling | — | — | ⏳ | |
 | REQ-019 | Computed properties | — | — | ⏳ | |
-| REQ-020 | Route lazy loading | — | — | ⏳ | |
+| REQ-020 | Route lazy loading | `src/router/index.ts` (dynamic `import()`) | `npm run build` (separate `HomeView` chunk) | 🟡 | Applies to every view added in Phase 4 |
 | REQ-021 | Debounced search | — | — | ⏳ | |
 | REQ-022 | Simulated latency | — | — | ⏳ | |
 | REQ-023 | Simulated failures | — | — | ⏳ | Query or movie ID `error` triggers a server error (Phase 3) |
@@ -46,9 +46,9 @@ Maps each requirement in [requirements.md](./requirements.md) to the code that i
 | REQ-026 | Axios | — | — | ⏳ | Phase 3, via axios-mock-adapter (D-001) |
 | REQ-027 | sit-onyx + icons | `src/main.ts`, `src/views/HomeView.vue` | `src/__tests__/App.spec.ts` | 🟡 | Set up in Phase 1 (D-002); used by every feature phase |
 | REQ-028 | Pagination | — | — | ⏳ | API envelope from Phase 3 (D-004) |
-| REQ-029 | Advanced filters | — | — | ⏳ | |
-| REQ-030 | Vitest + test-utils tests | — | — | ⏳ | |
-| REQ-031 | vue-i18n | — | — | ⏳ | |
+| REQ-029 | Advanced filters | — | — | ⏳ | Dataset already has genres (`MOVIE_GENRES`), release dates and ratings (Phase 2) |
+| REQ-030 | Vitest + test-utils tests | `vitest.config.ts`, `src/__tests__/setup.ts` | `src/__tests__/App.spec.ts`, `src/i18n/__tests__/detectLocale.spec.ts`, `src/api/mock/__tests__/movies.spec.ts` | 🟡 | Tests are added with each phase; coverage reviewed in Phase 10 |
+| REQ-031 | vue-i18n | `src/i18n/`, `src/main.ts` | `src/i18n/__tests__/detectLocale.spec.ts` | 🟡 | `en-US` and `de-DE` set up and synced with onyx; UI strings move into locale files as components are built (#17) |
 | REQ-032 | Search state in URL | — | — | ⏳ | Core scope, Phase 6 (D-005) |
 | REQ-033 | Cross-tab favorites sync | — | — | ⏳ | |
 | REQ-034 | Basic accessibility | — | — | ⏳ | Built into each component; audited in Phase 10 |
