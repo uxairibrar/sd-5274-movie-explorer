@@ -1,0 +1,55 @@
+{
+  "name": "movie-explorer",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "run-p type-check \"build-only {@}\" --",
+    "build-only": "vite build",
+    "preview": "vite preview",
+    "type-check": "vue-tsc --build",
+    "lint": "oxlint . && eslint . --cache",
+    "lint:fix": "oxlint . --fix && eslint . --fix --cache",
+    "format": "prettier --write --experimental-cli src/",
+    "format:check": "prettier --check --experimental-cli src/",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@fontsource-variable/source-sans-3": "^5.3.2",
+    "@sit-onyx/icons": "^1.14.0",
+    "pinia": "^4.1.0",
+    "sit-onyx": "^1.23.1",
+    "vue": "^3.5.47",
+    "vue-router": "^5.6.1"
+  },
+  "devDependencies": {
+    "@tsconfig/node22": "^22.0.8",
+    "@types/jsdom": "^30.0.0",
+    "@types/node": "^22.20.8",
+    "@vitejs/plugin-vue": "^6.1.1",
+    "@vitest/eslint-plugin": "^1.6.28",
+    "@vue/eslint-config-typescript": "^14.9.0",
+    "@vue/test-utils": "^2.6.0",
+    "@vue/tsconfig": "^0.9.1",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-oxlint": "~1.97.0",
+    "eslint-plugin-vue": "~10.13.0",
+    "jiti": "^2.7.0",
+    "jsdom": "^31.0.1",
+    "npm-run-all2": "^9.1.0",
+    "oxlint": "~1.97.0",
+    "prettier": "3.10.2",
+    "typescript": "~6.0.0",
+    "vite": "^8.4.2",
+    "vite-plugin-vue-devtools": "^8.2.1",
+    "vitest": "^5.1.2",
+    "vue-eslint-parser": "^10.5.1",
+    "vue-tsc": "^3.4.1"
+  },
+  "engines": {
+    "node": "^22.18.0"
+  }
+}

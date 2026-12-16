@@ -28,18 +28,23 @@ Design decisions are recorded in `docs/decisions.md` (D-001 to D-005) and the bu
 
 ## Commands
 
-The Vue application is not initialised yet. Once it is:
+Node 22 (`.nvmrc`).
 
 ```bash
-npm run dev          # dev server
-npm run build        # type-check + production build
-npm run type-check   # vue-tsc
-npm run lint         # ESLint
-npm run format       # Prettier
-npm run test         # Vitest
+npm run dev            # dev server
+npm run build          # type-check + production build
+npm run type-check     # vue-tsc
+npm run lint           # oxlint + ESLint (check only)
+npm run lint:fix       # oxlint + ESLint with auto-fix
+npm run format         # Prettier (write)
+npm run format:check   # Prettier (check only)
+npm run test           # Vitest, single run
+npm run test:watch     # Vitest, watch mode
 ```
 
-Run `lint`, `type-check` and `test` before calling any work done.
+Run `lint`, `format:check`, `type-check` and `test` before calling any work done; CI runs the same checks plus the build.
+
+Tests live in `src/**/__tests__/*.spec.ts`; the global setup (`src/__tests__/setup.ts`) registers the onyx plugin.
 
 ## Folder structure (planned)
 
