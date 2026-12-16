@@ -21,10 +21,7 @@ Movie Explorer: a Vue 3 + TypeScript app to search movies, view details and mana
 
 Vue 3 (Composition API, `<script setup lang="ts">`), TypeScript (strict), Vue Router, Pinia, Vite, sit-onyx + @sit-onyx/icons, Axios + axios-mock-adapter, Vitest + @vue/test-utils, ESLint + Prettier.
 
-Design decisions are recorded in `docs/decisions.md` (D-001 to D-005) and the build order in `docs/implementation-plan.md`. Follow them; if something needs to change, propose a new decision instead of deviating silently.
-
-- Use onyx components and icons before writing custom UI; custom SCSS only for layout.
-- Mock failures are off by default; use the query or ID `error` to trigger one (see `docs/implementation-plan.md`, Phase 3).
+Design decisions are recorded in `docs/decisions.md` (D-001 to D-005) and the build order in `docs/implementation-plan.md`.
 
 ## Commands
 
@@ -46,7 +43,7 @@ Run `lint`, `format:check`, `type-check` and `test` before calling any work done
 
 Tests live in `src/**/__tests__/*.spec.ts`; the global setup (`src/__tests__/setup.ts`) registers the onyx plugin.
 
-## Folder structure (planned)
+## Folder structure
 
 ```
 src/
@@ -59,21 +56,30 @@ src/
 └── views/         # one component per route
 ```
 
-## Code rules
+## Engineering principles
 
-- `<script setup lang="ts">` only. No Options API, no `any`.
-- Views don't fetch data directly. They use composables, and only `src/api/` talks to the (mock) backend.
-- Async composables return `{ data, loading, error, retry }`. Ignore stale search responses.
-- Use `computed` for derived state; lazy-load route components.
+- Follow the accepted decisions. If something needs to change, propose a new decision instead of deviating silently.
+- Implement only what the current issue and phase ask for.
+- Prefer simple code over early abstraction; reuse existing components and composables before creating new ones.
+- Add no dependency without a reason in the issue or in `docs/decisions.md`.
+- Don't modify unrelated files.
+- Keep requirements, roadmap and traceability consistent with the code.
+
+## TypeScript
+
+- Strict mode; no `any`, no unsafe type assertions, no non-null assertions (`!`). Handle `undefined` from indexed access instead.
+- Use `unknown` for untrusted data (API responses, `localStorage`) and narrow it before use.
+- Shared domain types live in `src/types/`; don't duplicate them.
+- Use `import type` for type-only imports; let TypeScript infer obvious types, but give public functions explicit return types.
+
+## Architecture boundaries
+
+- Only `src/api/` talks to the (mock) backend; views use composables or the store, never the API directly.
+- Async composables return `{ data, loading, error, retry }` and ignore stale responses.
 - Show user-friendly error messages, never raw errors.
 - Add short doc comments to composables, store actions and API functions.
-- Add no dependency without a reason in the issue or in `docs/decisions.md`.
 
-## Mock API notes
-
-- Lives in `src/api/mock/` behind the API layer, so the UI doesn't know it's a mock.
-- Simulates latency (so loading states are visible) and failures (so error states can be shown) (REQ-022, REQ-023).
-- Movie data must include every field the UI needs, including `rating` if filters are built.
+Path-specific rules load automatically from `.claude/rules/`: `vue.md` (components), `testing.md` (tests), `api.md` (API and mock), `stores.md` (Pinia).
 
 ## Git workflow
 
