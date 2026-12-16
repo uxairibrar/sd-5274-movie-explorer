@@ -8,6 +8,11 @@ const deDE: MessageSchema = {
   home: {
     intro: 'Suche nach Filmen, sieh dir Details an und speichere deine Favoriten.',
   },
+  errors: {
+    network: 'Keine Verbindung. Prüfe deine Internetverbindung und versuche es erneut.',
+    notFound: 'Das Gesuchte wurde nicht gefunden.',
+    server: 'Auf unserer Seite ist etwas schiefgelaufen. Bitte versuche es erneut.',
+  },
 }
 
 export default deDE

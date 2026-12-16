@@ -9,4 +9,9 @@ export default {
   home: {
     intro: 'Search for movies, view their details and keep a list of favorites.',
   },
+  errors: {
+    network: 'Could not connect. Check your internet connection and try again.',
+    notFound: "We couldn't find what you were looking for.",
+    server: 'Something went wrong on our side. Please try again.',
+  },
 }

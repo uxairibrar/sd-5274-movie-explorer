@@ -13,7 +13,7 @@ Maps each requirement in [requirements.md](./requirements.md) to the code that i
 | REQ-003 | Reusable composables | — | — | ⏳ | |
 | REQ-004 | Vue Router (Home / Details / Favorites) | `src/router/index.ts` | — | 🟡 | Only the placeholder `home` route exists; Details, Favorites and not-found routes in Phase 4 |
 | REQ-005 | Pinia favorites store | — | — | ⏳ | |
-| REQ-006 | Simulated movie API | `src/types/movie.ts`, `src/api/mock/movies.ts`, `public/posters/` | `src/api/mock/__tests__/movies.spec.ts` | 🟡 | Phase 2: domain types and a 50-movie dataset with generated SVG posters (`npm run generate:posters`). Search and details endpoints follow in Phase 3 |
+| REQ-006 | Simulated movie API | `src/types/movie.ts`, `src/api/mock/movies.ts`, `src/api/mock/handlers.ts`, `src/api/movieApi.ts`, `public/posters/` | `src/api/mock/__tests__/movies.spec.ts`, `src/api/__tests__/movieApi.spec.ts` | ✅ | `axios-mock-adapter` (D-001): `GET /movies` (search, `Paginated<MovieSummary>`, D-004) and `GET /movies/:id` (details or 404); 50-movie dataset with generated SVG posters |
 | REQ-007 | README (run, test, lint, deps) | `README.md` (Getting started, Scripts) | — | 🟡 | Setup and scripts documented; finalised in Phase 11 |
 
 ## Core
@@ -25,7 +25,7 @@ Maps each requirement in [requirements.md](./requirements.md) to the code that i
 | REQ-010 | Card → details navigation | — | — | ⏳ | |
 | REQ-011 | Details: plot, cast, director, year, genres | — | — | ⏳ | |
 | REQ-012 | Loading indicators | — | — | ⏳ | |
-| REQ-013 | User-friendly error messages | — | — | ⏳ | |
+| REQ-013 | User-friendly error messages | `src/api/errors.ts`, `src/i18n/locales/` | `src/api/__tests__/errors.spec.ts` | 🟡 | `AppError` carries an i18n key (`errors.*`, English and German); shown in the UI from Phase 5 |
 | REQ-014 | Add / remove favorites | — | — | ⏳ | |
 | REQ-015 | Favorites page | — | — | ⏳ | |
 | REQ-016 | Favorites empty state | — | — | ⏳ | |
@@ -34,8 +34,8 @@ Maps each requirement in [requirements.md](./requirements.md) to the code that i
 | REQ-019 | Computed properties | — | — | ⏳ | |
 | REQ-020 | Route lazy loading | `src/router/index.ts` (dynamic `import()`) | `npm run build` (separate `HomeView` chunk) | 🟡 | Applies to every view added in Phase 4 |
 | REQ-021 | Debounced search | — | — | ⏳ | |
-| REQ-022 | Simulated latency | — | — | ⏳ | |
-| REQ-023 | Simulated failures | — | — | ⏳ | Query or movie ID `error` triggers a server error (Phase 3) |
+| REQ-022 | Simulated latency | `src/api/mock/config.ts`, `src/api/mock/handlers.ts` | — | ✅ | Random 300–900 ms per request; 0 ms under Vitest |
+| REQ-023 | Simulated failures | `src/api/mock/handlers.ts`, `src/api/errors.ts` | `src/api/__tests__/movieApi.spec.ts`, `src/api/__tests__/errors.spec.ts` | ✅ | Query or movie ID `error` returns a 500, mapped to `AppError` `server`; no random failures |
 | REQ-024 | Clean, modular, documented code | — | — | ⏳ | |
 | REQ-025 | Linting / formatting | `eslint.config.ts`, `.oxlintrc.json`, `.prettierrc.json` | `npm run lint`, `format:check` (CI) | ✅ | |
 
@@ -43,7 +43,7 @@ Maps each requirement in [requirements.md](./requirements.md) to the code that i
 
 | ID | Requirement | Implemented in | Tested in | Status | Notes |
 |---|---|---|---|---|---|
-| REQ-026 | Axios | — | — | ⏳ | Phase 3, via axios-mock-adapter (D-001) |
+| REQ-026 | Axios | `src/api/client.ts`, `src/api/movieApi.ts` | `src/api/__tests__/movieApi.spec.ts` | ✅ | Shared instance with `axios-mock-adapter` (D-001) |
 | REQ-027 | sit-onyx + icons | `src/main.ts`, `src/views/HomeView.vue` | `src/__tests__/App.spec.ts` | 🟡 | Set up in Phase 1 (D-002); used by every feature phase |
 | REQ-028 | Pagination | — | — | ⏳ | API envelope from Phase 3 (D-004) |
 | REQ-029 | Advanced filters | — | — | ⏳ | Dataset already has genres (`MOVIE_GENRES`), release dates and ratings (Phase 2) |
