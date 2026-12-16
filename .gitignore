@@ -47,3 +47,6 @@ Thumbs.db
 # Private task material (not for the public repo)
 docs/task-brief.pdf
 initial.md
+
+# Claude Code session handover (personal working notes)
+.claude/HANDOVER.md
