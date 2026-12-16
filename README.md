@@ -22,6 +22,8 @@ The full list is in [docs/requirements.md](docs/requirements.md).
 | Language | TypeScript |
 | Routing | Vue Router |
 | State | Pinia |
+| UI | sit-onyx + @sit-onyx/icons |
+| HTTP / mock API | Axios + axios-mock-adapter |
 | Build | Vite |
 | Testing | Vitest + @vue/test-utils |
 | Linting | ESLint + Prettier |
@@ -66,6 +68,7 @@ npm run dev
 |---|---|
 | [docs/requirements.md](docs/requirements.md) | Requirements with priorities and acceptance criteria |
 | [docs/roadmap.md](docs/roadmap.md) | Milestones and planned work |
+| [docs/implementation-plan.md](docs/implementation-plan.md) | How the app is built, phase by phase |
 | [docs/architecture.md](docs/architecture.md) | Structure, data flow and conventions (written at the end) |
 | [docs/decisions.md](docs/decisions.md) | Design decisions and their reasoning |
 | [docs/traceability.md](docs/traceability.md) | Requirement → implementation → test mapping |

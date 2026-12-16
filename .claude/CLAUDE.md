@@ -19,7 +19,12 @@ Movie Explorer: a Vue 3 + TypeScript app to search movies, view details and mana
 
 ## Tech stack
 
-Vue 3 (Composition API, `<script setup lang="ts">`), TypeScript (strict), Vue Router, Pinia, Vite, Vitest + @vue/test-utils, ESLint + Prettier. Open choices (mock API approach, UI library) are tracked in `docs/decisions.md`. Don't decide them silently.
+Vue 3 (Composition API, `<script setup lang="ts">`), TypeScript (strict), Vue Router, Pinia, Vite, sit-onyx + @sit-onyx/icons, Axios + axios-mock-adapter, Vitest + @vue/test-utils, ESLint + Prettier.
+
+Design decisions are recorded in `docs/decisions.md` (D-001 to D-005) and the build order in `docs/implementation-plan.md`. Follow them; if something needs to change, propose a new decision instead of deviating silently.
+
+- Use onyx components and icons before writing custom UI; custom SCSS only for layout.
+- Mock failures are off by default; use the query or ID `error` to trigger one (see `docs/implementation-plan.md`, Phase 3).
 
 ## Commands
 

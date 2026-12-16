@@ -1,6 +1,6 @@
 # Traceability Matrix
 
-Maps each requirement in [requirements.md](./requirements.md) to the code that implements it and the tests that verify it. Update this file as features land; use it as the checklist before submitting.
+Maps each requirement in [requirements.md](./requirements.md) to the code that implements it and the tests that verify it. This is the single source of truth for requirement status: update it as features land and use it as the checklist before submitting. Other docs link here instead of repeating status.
 
 **Status:** ⏳ Not started · 🟡 In progress / partial · ✅ Done · ⛔ Won't do (explain in Notes)
 
@@ -35,7 +35,7 @@ Maps each requirement in [requirements.md](./requirements.md) to the code that i
 | REQ-020 | Route lazy loading | — | — | ⏳ | |
 | REQ-021 | Debounced search | — | — | ⏳ | |
 | REQ-022 | Simulated latency | — | — | ⏳ | |
-| REQ-023 | Simulated failures | — | — | ⏳ | |
+| REQ-023 | Simulated failures | — | — | ⏳ | Query or movie ID `error` triggers a server error (Phase 3) |
 | REQ-024 | Clean, modular, documented code | — | — | ⏳ | |
 | REQ-025 | Linting / formatting | — | — | ⏳ | |
 
@@ -43,12 +43,12 @@ Maps each requirement in [requirements.md](./requirements.md) to the code that i
 
 | ID | Requirement | Implemented in | Tested in | Status | Notes |
 |---|---|---|---|---|---|
-| REQ-026 | Axios | — | — | ⏳ | |
-| REQ-027 | sit-onyx + icons | — | — | ⏳ | |
-| REQ-028 | Pagination | — | — | ⏳ | |
+| REQ-026 | Axios | — | — | ⏳ | Phase 3, via axios-mock-adapter (D-001) |
+| REQ-027 | sit-onyx + icons | — | — | ⏳ | Phase 1 (D-002) |
+| REQ-028 | Pagination | — | — | ⏳ | API envelope from Phase 3 (D-004) |
 | REQ-029 | Advanced filters | — | — | ⏳ | |
 | REQ-030 | Vitest + test-utils tests | — | — | ⏳ | |
 | REQ-031 | vue-i18n | — | — | ⏳ | |
-| REQ-032 | Search state in URL | — | — | ⏳ | |
+| REQ-032 | Search state in URL | — | — | ⏳ | Core scope, Phase 6 (D-005) |
 | REQ-033 | Cross-tab favorites sync | — | — | ⏳ | |
-| REQ-034 | Basic accessibility | — | — | ⏳ | |
+| REQ-034 | Basic accessibility | — | — | ⏳ | Built into each component; audited in Phase 10 |
