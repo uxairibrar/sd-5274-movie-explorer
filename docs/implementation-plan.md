@@ -98,7 +98,7 @@ Issue #2, merged in PR #3: repository files, documentation, Claude Code configur
   }
   interface Paginated<T> { items: T[]; total: number; page: number; pageSize: number } // D-004
   ```
-- `src/api/mock/movies.ts`: 30–50 movies (aim for about 40) with all fields, so that search, filters and pagination have enough data. `rating` is included now so the filters booster needs no data change.
+- `src/api/mock/movies.ts`: 50 movies with all fields (9 per page, so 6 pages in total), so that search, filters and pagination have enough data. `rating` is included now so the filters booster needs no data change.
 - Posters: local images in `public/posters/` (or generated placeholders), plus a fallback image for missing posters. No external URLs, as they break over time.
 
 **Tests:** check the dataset (unique IDs, all required fields present, every `posterUrl` points to a file that exists).

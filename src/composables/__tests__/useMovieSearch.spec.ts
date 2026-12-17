@@ -159,4 +159,70 @@ describe('useMovieSearch', () => {
     expect(searchMovies).toHaveBeenCalledTimes(2)
     expect(searchMovies).toHaveBeenLastCalledWith('error', 1, expect.any(AbortSignal))
   })
+
+  describe('pagination', () => {
+    it('reads the page from the URL and reports the visible range', async () => {
+      const { search } = await setup('/?q=a&page=2')
+
+      expect(searchMovies).toHaveBeenCalledWith('a', 2, expect.any(AbortSignal))
+      expect(search.page.value).toBe(2)
+      expect(search.range.value).toEqual({ start: 10, end: 18 })
+    })
+
+    it('computes the number of pages', async () => {
+      const many = await setup('/?q=a')
+      expect(many.search.pageCount.value).toBe(Math.ceil(many.search.total.value / 9))
+      expect(many.search.pageCount.value).toBeGreaterThan(1)
+
+      const one = await setup('/?q=alien')
+      expect(one.search.pageCount.value).toBe(1)
+    })
+
+    it('changes page with a new history entry and loads that page', async () => {
+      const { search, router } = await setup('/?q=a')
+      const push = vi.spyOn(router, 'push')
+
+      search.setPage(2)
+      await flushPromises()
+
+      expect(push).toHaveBeenCalled()
+      expect(router.currentRoute.value.query).toEqual({ q: 'a', page: '2' })
+      expect(searchMovies).toHaveBeenLastCalledWith('a', 2, expect.any(AbortSignal))
+      expect(search.range.value.start).toBe(10)
+    })
+
+    it('leaves page 1 out of the URL', async () => {
+      const { search, router } = await setup('/?q=a&page=3')
+
+      search.setPage(1)
+      await flushPromises()
+
+      expect(router.currentRoute.value.query).toEqual({ q: 'a' })
+    })
+
+    it('goes back to page 1 for a new search', async () => {
+      const { search, router } = await setup('/?q=a&page=3')
+
+      await typeAndWait(search, 'the')
+
+      expect(router.currentRoute.value.query).toEqual({ q: 'the' })
+      expect(searchMovies).toHaveBeenLastCalledWith('the', 1, expect.any(AbortSignal))
+    })
+
+    it('treats an invalid page as page 1 and removes it from the URL', async () => {
+      const { search, router } = await setup('/?q=a&page=abc')
+
+      expect(search.page.value).toBe(1)
+      expect(router.currentRoute.value.query).toEqual({ q: 'a' })
+    })
+
+    it('jumps to the last page when the requested page is beyond it', async () => {
+      const { search, router } = await setup('/?q=a&page=99')
+      await flushPromises()
+
+      const lastPage = String(search.pageCount.value)
+      expect(router.currentRoute.value.query).toEqual({ q: 'a', page: lastPage })
+      expect(search.hasResults.value).toBe(true)
+    })
+  })
 })

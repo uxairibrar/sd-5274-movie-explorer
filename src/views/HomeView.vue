@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { iconSearch, iconSearchX } from '@sit-onyx/icons'
-import { OnyxHeadline } from 'sit-onyx'
+import { OnyxHeadline, OnyxPagination } from 'sit-onyx'
+import { useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import EmptyState from '@/components/EmptyState.vue'
@@ -11,12 +12,29 @@ import SearchBar from '@/components/SearchBar.vue'
 import { useMovieSearch } from '@/composables/useMovieSearch'
 
 const { t } = useI18n()
-const { query, searchedQuery, results, total, loading, error, retry, hasResults, isIdle } =
-  useMovieSearch()
+const {
+  query,
+  searchedQuery,
+  page,
+  pageCount,
+  setPage,
+  results,
+  total,
+  range,
+  loading,
+  error,
+  retry,
+  hasResults,
+  isIdle,
+} = useMovieSearch()
+
+// After changing page, bring the top of the results back into view.
+const searchSection = useTemplateRef<HTMLElement>('searchSection')
+watch(page, () => searchSection.value?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }))
 </script>
 
 <template>
-  <section class="home">
+  <section ref="searchSection" class="home">
     <OnyxHeadline is="h1">{{ t('home.title') }}</OnyxHeadline>
     <p>{{ t('home.intro') }}</p>
 
@@ -32,8 +50,20 @@ const { query, searchedQuery, results, total, loading, error, retry, hasResults,
       :icon="iconSearchX"
     />
     <template v-else>
-      <p class="home__count" role="status">{{ t('home.resultCount', total) }}</p>
+      <p class="home__count" role="status">
+        {{
+          pageCount > 1
+            ? t('home.resultRange', { start: range.start, end: range.end, total })
+            : t('home.resultCount', total)
+        }}
+      </p>
       <MovieGrid :movies="results" />
+      <OnyxPagination
+        v-if="pageCount > 1"
+        :model-value="page"
+        :pages="pageCount"
+        @update:model-value="setPage"
+      />
     </template>
   </section>
 </template>
@@ -45,6 +75,7 @@ const { query, searchedQuery, results, total, loading, error, retry, hasResults,
   align-items: center;
   gap: var(--onyx-density-md);
   padding-block: var(--onyx-density-xl);
+  scroll-margin-top: var(--onyx-density-4xl);
 }
 
 .home__count {
