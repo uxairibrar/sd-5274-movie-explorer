@@ -12,7 +12,7 @@ Maps each requirement in [requirements.md](./requirements.md) to the code that i
 | REQ-002 | `<script setup lang="ts">` | `src/App.vue`, `src/views/HomeView.vue` | — | 🟡 | Applies to every new component; re-checked in Phase 10 |
 | REQ-003 | Reusable composables | `src/composables/useAsync.ts`, `useDebounce.ts`, `useMovieSearch.ts` `useMovieDetails.ts` | `src/composables/__tests__/` | ✅ | Async state (#8), debounce and search (#9), movie details (#10) |
 | REQ-004 | Vue Router (Home / Details / Favorites) | `src/router/index.ts`, `src/components/AppHeader.vue`, `src/App.vue` | `src/router/__tests__/router.spec.ts`, `src/components/__tests__/AppHeader.spec.ts` | ✅ | Home, Details (`/movie/:id`), Favorites and a catch-all not-found route; header navigation (#7) |
-| REQ-005 | Pinia favorites store | — | — | ⏳ | |
+| REQ-005 | Pinia favorites store | `src/stores/favorites.ts` | `src/stores/__tests__/favorites.spec.ts` | ✅ | Setup store: add, remove, toggle, `isFavorite`, `count`; no duplicates; used by the UI in #12 (#11) |
 | REQ-006 | Simulated movie API | `src/types/movie.ts`, `src/api/mock/movies.ts`, `src/api/mock/handlers.ts`, `src/api/movieApi.ts`, `public/posters/` | `src/api/mock/__tests__/movies.spec.ts`, `src/api/__tests__/movieApi.spec.ts` | ✅ | `axios-mock-adapter` (D-001): `GET /movies` (search, `Paginated<MovieSummary>`, D-004) and `GET /movies/:id` (details or 404); 50-movie dataset with generated SVG posters |
 | REQ-007 | README (run, test, lint, deps) | `README.md` (Getting started, Scripts) | — | 🟡 | Setup and scripts documented; finalised in Phase 11 |
 
@@ -29,9 +29,9 @@ Maps each requirement in [requirements.md](./requirements.md) to the code that i
 | REQ-014 | Add / remove favorites | — | — | ⏳ | |
 | REQ-015 | Favorites page | — | — | ⏳ | |
 | REQ-016 | Favorites empty state | — | — | ⏳ | |
-| REQ-017 | localStorage persistence | — | — | ⏳ | |
+| REQ-017 | localStorage persistence | `src/stores/favoritesStorage.ts`, `src/stores/favorites.ts` | `src/stores/__tests__/favoritesStorage.spec.ts`, `favorites.spec.ts` | ✅ | Versioned key `movie-explorer:favorites:v1` (D-003); invalid data discarded; storage failures fall back to memory (#11) |
 | REQ-018 | Invalid movie ID handling | `src/views/MovieDetailsView.vue` (`isNotFound`), `src/views/NotFoundView.vue` | `MovieDetailsView.spec.ts`, `useMovieDetails.spec.ts`, `router.spec.ts` | ✅ | Unknown ID → in-page "Movie not found" with a link to search, URL kept; unknown paths → not-found route (#10) |
-| REQ-019 | Computed properties | `useMovieSearch.ts` (`results`, `hasResults`, `isIdle`), `MovieCard.vue` (date, poster, link), `useMovieDetails.ts` (`isNotFound`, `releaseYear`) | `useMovieSearch.spec.ts`, `MovieCard.spec.ts`, `useMovieDetails.spec.ts` | 🟡 | Favorites store getters follow in Phase 8 |
+| REQ-019 | Computed properties | `useMovieSearch.ts` (`results`, `hasResults`, `isIdle`), `MovieCard.vue` (date, poster, link), `useMovieDetails.ts` (`isNotFound`, `releaseYear`), `favorites.ts` (`count`, ID set) | `useMovieSearch.spec.ts`, `MovieCard.spec.ts`, `useMovieDetails.spec.ts`, `favorites.spec.ts` | ✅ | Derived state uses `computed` throughout (#9–#11) |
 | REQ-020 | Route lazy loading | `src/router/index.ts` (dynamic `import()`) | `src/router/__tests__/router.spec.ts`, `npm run build` | ✅ | Every view is its own chunk (`HomeView`, `MovieDetailsView`, `FavoritesView`, `NotFoundView`) |
 | REQ-021 | Debounced search | `src/composables/useDebounce.ts` (400 ms), `useMovieSearch.ts` | `useDebounce.spec.ts`, `useMovieSearch.spec.ts` | ✅ | One request after typing pauses (#9) |
 | REQ-022 | Simulated latency | `src/api/mock/config.ts`, `src/api/mock/handlers.ts` | — | ✅ | Random 300–900 ms per request; 0 ms under Vitest |
@@ -47,7 +47,7 @@ Maps each requirement in [requirements.md](./requirements.md) to the code that i
 | REQ-027 | sit-onyx + icons | `src/main.ts`, `src/views/HomeView.vue` | `src/__tests__/App.spec.ts` | 🟡 | Set up in Phase 1 (D-002); used by every feature phase |
 | REQ-028 | Pagination | — | — | ⏳ | API envelope from Phase 3 (D-004) |
 | REQ-029 | Advanced filters | — | — | ⏳ | Dataset already has genres (`MOVIE_GENRES`), release dates and ratings (Phase 2) |
-| REQ-030 | Vitest + test-utils tests | `vitest.config.ts`, `src/__tests__/setup.ts` | `src/__tests__/App.spec.ts`, `src/i18n/__tests__/detectLocale.spec.ts`, `src/api/mock/__tests__/movies.spec.ts`, `src/api/__tests__/errors.spec.ts`, `src/api/__tests__/movieApi.spec.ts`, `src/router/__tests__/router.spec.ts`, `src/components/__tests__/*.spec.ts`, `src/composables/__tests__/useAsync.spec.ts` | 🟡 | Tests are added with each phase; coverage reviewed in Phase 10 |
+| REQ-030 | Vitest + test-utils tests | `vitest.config.ts`, `src/__tests__/setup.ts` | `src/__tests__/App.spec.ts`, `src/i18n/__tests__/detectLocale.spec.ts`, `src/api/mock/__tests__/movies.spec.ts`, `src/api/__tests__/errors.spec.ts`, `src/api/__tests__/movieApi.spec.ts`, `src/router/__tests__/`, `src/components/__tests__/`, `src/composables/__tests__/`, `src/views/__tests__/`, `src/stores/__tests__/` | 🟡 | Tests are added with each phase; coverage reviewed in Phase 10 |
 | REQ-031 | vue-i18n | `src/i18n/`, `src/main.ts` | `src/i18n/__tests__/detectLocale.spec.ts` | 🟡 | `en-US` and `de-DE` set up and synced with onyx; UI strings move into locale files as components are built (#17) |
 | REQ-032 | Search state in URL | `src/composables/useMovieSearch.ts` | `src/composables/__tests__/useMovieSearch.spec.ts` | 🟡 | `?q=` done in #9 (reload, back, shared links); `?page=` comes with pagination (#15, D-005) |
 | REQ-033 | Cross-tab favorites sync | — | — | ⏳ | |

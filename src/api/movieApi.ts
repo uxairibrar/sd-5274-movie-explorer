@@ -1,3 +1,4 @@
+import { isMovieSummary } from '@/types/movie'
 import type { MovieDetails, MovieSummary, Paginated } from '@/types/movie'
 import { apiClient } from './client'
 import { AppError, isCancelledRequest, toAppError } from './errors'
@@ -8,16 +9,6 @@ function isObject(value: unknown): value is Record<string, unknown> {
 
 function isStringArray(value: unknown): value is string[] {
   return Array.isArray(value) && value.every((item) => typeof item === 'string')
-}
-
-function isMovieSummary(value: unknown): value is MovieSummary {
-  return (
-    isObject(value) &&
-    typeof value.id === 'string' &&
-    typeof value.title === 'string' &&
-    typeof value.releaseDate === 'string' &&
-    typeof value.posterUrl === 'string'
-  )
 }
 
 function isMovieDetails(value: unknown): value is MovieDetails {

@@ -28,3 +28,20 @@ export interface Paginated<T> {
   page: number
   pageSize: number
 }
+
+/** Whether `value` has every `MovieSummary` field with the right type (extra fields are allowed). */
+export function isMovieSummary(value: unknown): value is MovieSummary {
+  if (typeof value !== 'object' || value === null) return false
+  const candidate = value as Record<string, unknown>
+  return (
+    typeof candidate.id === 'string' &&
+    typeof candidate.title === 'string' &&
+    typeof candidate.releaseDate === 'string' &&
+    typeof candidate.posterUrl === 'string'
+  )
+}
+
+/** Copies only the `MovieSummary` fields, e.g. to store a `MovieDetails` as a summary (D-003). */
+export function toMovieSummary({ id, title, releaseDate, posterUrl }: MovieSummary): MovieSummary {
+  return { id, title, releaseDate, posterUrl }
+}
