@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { iconSearch, iconStar } from '@sit-onyx/icons'
-import { OnyxButton, OnyxHeadline } from 'sit-onyx'
+import { OnyxButton } from 'sit-onyx'
 import { useI18n } from 'vue-i18n'
 
 import EmptyState from '@/components/EmptyState.vue'
@@ -14,7 +14,7 @@ const favorites = useFavoritesStore()
 
 <template>
   <section class="favorites">
-    <OnyxHeadline is="h1">{{ t('favorites.title') }}</OnyxHeadline>
+    <p class="favorites__intro">{{ t('favorites.intro') }}</p>
 
     <EmptyState
       v-if="favorites.count === 0"
@@ -28,7 +28,10 @@ const favorites = useFavoritesStore()
     </EmptyState>
 
     <template v-else>
-      <p class="favorites__count" role="status">{{ t('favorites.count', favorites.count) }}</p>
+      <!-- Not shown on screen, but announced to screen readers when the count changes. -->
+      <p class="favorites__count onyx-visually-hidden" role="status">
+        {{ t('favorites.count', favorites.count) }}
+      </p>
       <MovieGrid :movies="favorites.favorites" />
     </template>
   </section>
@@ -39,7 +42,14 @@ const favorites = useFavoritesStore()
   display: flex;
   flex-direction: column;
   gap: var(--onyx-density-md);
-  padding-block: var(--onyx-density-xl);
+  /* 16px between the title bar's divider and the description, as on the movies page. */
+  padding-block: 1rem var(--onyx-density-xl);
+}
+
+.favorites__intro {
+  margin: 0;
+  text-align: center;
+  color: var(--onyx-color-text-icons-neutral-medium);
 }
 
 .favorites__count {

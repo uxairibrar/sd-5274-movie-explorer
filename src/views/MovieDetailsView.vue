@@ -16,10 +16,17 @@ const FALLBACK_POSTER_URL = '/posters/fallback.svg'
 /** The movie ID from the URL (`/movie/:id`, passed as a prop by the router). */
 const props = defineProps<{ id: string }>()
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const { movie, loading, error, retry, isNotFound, releaseYear } = useMovieDetails(() => props.id)
+
+/** The rating in the active language's number format, e.g. "8.5" or "8,5". */
+const rating = computed(() =>
+  movie.value
+    ? new Intl.NumberFormat(locale.value, { minimumFractionDigits: 1 }).format(movie.value.rating)
+    : '',
+)
 
 /**
  * Back link: returns to the search the user came from (e.g. `/?q=alien`, kept in the URL,
@@ -47,6 +54,8 @@ const posterSrc = computed(() =>
 
 <template>
   <section class="details">
+    <p class="details__intro">{{ t('details.intro') }}</p>
+
     <OnyxLink class="details__back" :href="backLink.href">
       <OnyxIcon :icon="iconArrowSmallLeft" aria-hidden="true" />
       {{ backLink.label }}
@@ -79,7 +88,7 @@ const posterSrc = computed(() =>
 
       <div class="details__info">
         <div class="details__heading">
-          <OnyxHeadline is="h1">{{ movie.title }}</OnyxHeadline>
+          <OnyxHeadline is="h2">{{ movie.title }}</OnyxHeadline>
           <FavoriteButton :movie="movie" />
         </div>
         <p class="details__year">{{ releaseYear }}</p>
@@ -93,6 +102,8 @@ const posterSrc = computed(() =>
         <p class="details__plot">{{ movie.plot }}</p>
 
         <dl class="details__facts">
+          <dt>{{ t('details.rating') }}</dt>
+          <dd>{{ t('details.ratingValue', { rating }) }}</dd>
           <dt>{{ t('details.director') }}</dt>
           <dd>{{ movie.director }}</dd>
           <dt>{{ t('details.cast') }}</dt>
@@ -108,7 +119,14 @@ const posterSrc = computed(() =>
   display: flex;
   flex-direction: column;
   gap: var(--onyx-density-lg);
-  padding-block: var(--onyx-density-xl);
+  /* 16px between the title bar's divider and the description, as on the other pages. */
+  padding-block: 1rem var(--onyx-density-xl);
+}
+
+.details__intro {
+  margin: 0;
+  text-align: center;
+  color: var(--onyx-color-text-icons-neutral-medium);
 }
 
 .details__back {

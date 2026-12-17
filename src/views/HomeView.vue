@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { iconSearch, iconSearchX } from '@sit-onyx/icons'
-import { OnyxHeadline, OnyxPagination } from 'sit-onyx'
-import { useTemplateRef, watch } from 'vue'
+import { iconSearchX } from '@sit-onyx/icons'
+import { OnyxPagination } from 'sit-onyx'
+import { computed, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import EmptyState from '@/components/EmptyState.vue'
@@ -12,6 +12,7 @@ import SearchBar from '@/components/SearchBar.vue'
 import SearchFilters from '@/components/SearchFilters.vue'
 import { useGenres } from '@/composables/useGenres'
 import { useMovieSearch } from '@/composables/useMovieSearch'
+import { useSidebar } from '@/composables/useSidebar'
 
 const { t } = useI18n()
 const {
@@ -28,9 +29,13 @@ const {
   error,
   retry,
   hasResults,
-  isIdle,
 } = useMovieSearch()
 const { genres } = useGenres()
+
+/** The sidebar's search area, when the app layout provides one and it is rendered. */
+const sidebar = useSidebar()
+const searchTarget = computed(() => sidebar?.searchTarget.value ?? null)
+const isNarrow = computed(() => sidebar?.isNarrow.value ?? false)
 
 // After changing page, bring the top of the results back into view.
 const searchSection = useTemplateRef<HTMLElement>('searchSection')
@@ -39,15 +44,23 @@ watch(page, () => searchSection.value?.scrollIntoView?.({ behavior: 'smooth', bl
 
 <template>
   <section ref="searchSection" class="home">
-    <OnyxHeadline is="h1">{{ t('home.title') }}</OnyxHeadline>
-    <p>{{ t('home.intro') }}</p>
+    <p class="home__intro">{{ t('home.intro') }}</p>
 
-    <SearchBar v-model="query" />
-    <SearchFilters v-model="filters" :genres="genres" />
+    <!--
+      In the app, search and filters live in the sidebar. On narrow screens the search field stays
+      here (one tap instead of opening the menu) and only the filters go into the drawer.
+      Without the app layout (e.g. in tests) both stay on the page.
+    -->
+    <Teleport v-if="searchTarget" :to="searchTarget">
+      <SearchBar v-if="!isNarrow" v-model="query" />
+      <SearchFilters v-model="filters" :genres="genres" />
+    </Teleport>
+    <SearchBar v-if="!sidebar || isNarrow" v-model="query" />
+    <SearchFilters v-if="!sidebar" v-model="filters" :genres="genres" />
 
-    <EmptyState v-if="isIdle" :message="t('home.idle')" :icon="iconSearch" />
-    <LoadingState v-else-if="loading" :label="t('search.loading')" />
-    <ErrorState v-else-if="error" :error="error" @retry="retry" />
+    <!-- The spinner only replaces the page while there is nothing to show yet (first load). -->
+    <LoadingState v-if="loading && !hasResults" :label="t('search.loading')" />
+    <ErrorState v-else-if="error && !loading" :error="error" @retry="retry" />
     <EmptyState
       v-else-if="!hasResults"
       :message="
@@ -57,14 +70,22 @@ watch(page, () => searchSection.value?.scrollIntoView?.({ behavior: 'smooth', bl
       :icon="iconSearchX"
     />
     <template v-else>
-      <p class="home__count" role="status">
+      <!-- Not shown on screen, but announced to screen readers when the results change. -->
+      <p class="home__count onyx-visually-hidden" role="status">
         {{
           pageCount > 1
             ? t('home.resultRange', { start: range.start, end: range.end, total })
             : t('home.resultCount', total)
         }}
       </p>
-      <MovieGrid :movies="results" />
+      <!-- While the next page or search loads, the current results stay, faded and busy. -->
+      <div
+        class="home__results"
+        :class="{ 'home__results--loading': loading }"
+        :aria-busy="loading"
+      >
+        <MovieGrid :movies="results" />
+      </div>
       <OnyxPagination
         v-if="pageCount > 1"
         :model-value="page"
@@ -81,8 +102,30 @@ watch(page, () => searchSection.value?.scrollIntoView?.({ behavior: 'smooth', bl
   flex-direction: column;
   align-items: center;
   gap: var(--onyx-density-md);
-  padding-block: var(--onyx-density-xl);
+  /* 16px between the title bar's divider and the description. */
+  padding-block: 1rem var(--onyx-density-xl);
   scroll-margin-top: var(--onyx-density-4xl);
+}
+
+.home__results {
+  width: 100%;
+  transition: opacity 0.2s;
+}
+
+.home__results--loading {
+  opacity: 0.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home__results {
+    transition: none;
+  }
+}
+
+.home__intro {
+  margin: 0;
+  text-align: center;
+  color: var(--onyx-color-text-icons-neutral-medium);
 }
 
 .home__count {
