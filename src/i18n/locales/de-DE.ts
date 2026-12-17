@@ -26,8 +26,15 @@ const deDE: MessageSchema = {
     posterAlt: 'Poster von {title}',
   },
   details: {
-    title: 'Filmdetails',
-    placeholder: 'Details zu „{id}“ folgen bald.',
+    backToSearch: 'Zurück zur Suche',
+    backToResults: 'Zurück zu den Ergebnissen',
+    loading: 'Film wird geladen …',
+    genres: 'Genres',
+    director: 'Regie',
+    cast: 'Besetzung',
+    notFoundTitle: 'Film nicht gefunden',
+    notFoundHint:
+      'Es gibt keinen Film mit dieser ID. Der Link ist möglicherweise falsch oder veraltet.',
   },
   favorites: {
     title: 'Favoriten',
