@@ -26,6 +26,11 @@ export default {
     description: "The page you're looking for doesn't exist.",
     backToSearch: 'Back to search',
   },
+  states: {
+    loading: 'Loading…',
+    errorTitle: 'Something went wrong',
+    retry: 'Try again',
+  },
   errors: {
     network: 'Could not connect. Check your internet connection and try again.',
     notFound: "We couldn't find what you were looking for.",
