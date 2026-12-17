@@ -11,7 +11,20 @@ export default {
     favorites: 'Favorites',
   },
   home: {
+    title: 'Search movies',
     intro: 'Search for movies, view their details and keep a list of favorites.',
+    idle: 'Type a movie title to start searching.',
+    noResults: 'No movies found for "{query}"',
+    noResultsHint: 'Check the spelling or try a different title.',
+    resultCount: '{count} movie found | {count} movies found',
+  },
+  search: {
+    label: 'Search by title',
+    placeholder: 'e.g. Inception',
+    loading: 'Searching movies…',
+  },
+  movie: {
+    posterAlt: 'Poster of {title}',
   },
   details: {
     title: 'Movie details',

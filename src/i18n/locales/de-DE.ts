@@ -10,7 +10,20 @@ const deDE: MessageSchema = {
     favorites: 'Favoriten',
   },
   home: {
+    title: 'Filme suchen',
     intro: 'Suche nach Filmen, sieh dir Details an und speichere deine Favoriten.',
+    idle: 'Gib einen Filmtitel ein, um die Suche zu starten.',
+    noResults: 'Keine Filme gefunden für „{query}“',
+    noResultsHint: 'Prüfe die Schreibweise oder versuche einen anderen Titel.',
+    resultCount: '{count} Film gefunden | {count} Filme gefunden',
+  },
+  search: {
+    label: 'Nach Titel suchen',
+    placeholder: 'z. B. Inception',
+    loading: 'Filme werden gesucht …',
+  },
+  movie: {
+    posterAlt: 'Poster von {title}',
   },
   details: {
     title: 'Filmdetails',

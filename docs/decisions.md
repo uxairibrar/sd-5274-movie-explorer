@@ -88,9 +88,9 @@ Short records of the main design choices: what was decided and why. Each entry l
 
 **Options:**
 - **Local ref now, URL later:** Phase 6 is slightly simpler, but `useMovieSearch` and its tests have to be restructured when the booster is added.
-- **URL as the source of truth from Phase 6:** the debounced query (and page) are written to `route.query` with `router.replace`, and the search reacts to `route.query`.
+- **URL as the source of truth from Phase 6:** the debounced query is written to `route.query` with `router.replace`, and the search reacts to `route.query`.
 
-**Decision:** Build URL state as part of Phase 6.
+**Decision:** Build URL state as part of Phase 6, with only the query (`?q=`). The page number (`?page=`) is added together with pagination (#15), so the URL never carries a parameter that does nothing.
 
 **Why:** The extra work is small when done first and expensive later. Reload, back and shareable links also make the search feel finished, which matters to reviewers. REQ-032 stays a Booster in `requirements.md` because the brief lists it as optional.
 

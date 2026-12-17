@@ -229,6 +229,33 @@ describe('useAsync', () => {
     expect(fn).not.toHaveBeenCalled()
   })
 
+  it('resets to the idle state and ignores the response of a request still running', async () => {
+    const request = deferred<string>()
+    let signal: AbortSignal | undefined
+    const fn = vi
+      .fn<AsyncFn<string, []>>()
+      .mockResolvedValueOnce('first')
+      .mockImplementationOnce((s) => {
+        signal = s
+        return request.promise
+      })
+    const { data, loading, error, execute, retry, reset } = setup(fn)
+
+    await execute()
+    const running = execute()
+    reset()
+    request.resolve('too late')
+    await running
+
+    expect(signal?.aborted).toBe(true)
+    expect(data.value).toBeNull()
+    expect(loading.value).toBe(false)
+    expect(error.value).toBeNull()
+
+    await retry()
+    expect(fn).toHaveBeenCalledTimes(2)
+  })
+
   it('works outside a component or effect scope', async () => {
     const { data, execute } = useAsync(async () => 'standalone')
 
