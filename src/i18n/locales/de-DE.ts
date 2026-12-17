@@ -25,6 +25,11 @@ const deDE: MessageSchema = {
     description: 'Die gesuchte Seite gibt es nicht.',
     backToSearch: 'Zurück zur Suche',
   },
+  states: {
+    loading: 'Wird geladen …',
+    errorTitle: 'Etwas ist schiefgelaufen',
+    retry: 'Erneut versuchen',
+  },
   errors: {
     network: 'Keine Verbindung. Prüfe deine Internetverbindung und versuche es erneut.',
     notFound: 'Das Gesuchte wurde nicht gefunden.',

@@ -10,7 +10,7 @@ Maps each requirement in [requirements.md](./requirements.md) to the code that i
 |---|---|---|---|---|---|
 | REQ-001 | Vue 3 + TypeScript | `package.json`, `tsconfig.app.json` (strict) | `npm run type-check` (CI) | ✅ | |
 | REQ-002 | `<script setup lang="ts">` | `src/App.vue`, `src/views/HomeView.vue` | — | 🟡 | Applies to every new component; re-checked in Phase 10 |
-| REQ-003 | Reusable composables | — | — | ⏳ | |
+| REQ-003 | Reusable composables | `src/composables/useAsync.ts` | `src/composables/__tests__/useAsync.spec.ts` | 🟡 | Shared async state (#8); search and details composables follow in Phases 6–7 |
 | REQ-004 | Vue Router (Home / Details / Favorites) | `src/router/index.ts`, `src/components/AppHeader.vue`, `src/App.vue` | `src/router/__tests__/router.spec.ts`, `src/components/__tests__/AppHeader.spec.ts` | ✅ | Home, Details (`/movie/:id`), Favorites and a catch-all not-found route; header navigation (#7) |
 | REQ-005 | Pinia favorites store | — | — | ⏳ | |
 | REQ-006 | Simulated movie API | `src/types/movie.ts`, `src/api/mock/movies.ts`, `src/api/mock/handlers.ts`, `src/api/movieApi.ts`, `public/posters/` | `src/api/mock/__tests__/movies.spec.ts`, `src/api/__tests__/movieApi.spec.ts` | ✅ | `axios-mock-adapter` (D-001): `GET /movies` (search, `Paginated<MovieSummary>`, D-004) and `GET /movies/:id` (details or 404); 50-movie dataset with generated SVG posters |
@@ -24,8 +24,8 @@ Maps each requirement in [requirements.md](./requirements.md) to the code that i
 | REQ-009 | Results: title, poster, release date | — | — | ⏳ | |
 | REQ-010 | Card → details navigation | — | — | ⏳ | |
 | REQ-011 | Details: plot, cast, director, year, genres | — | — | ⏳ | |
-| REQ-012 | Loading indicators | — | — | ⏳ | |
-| REQ-013 | User-friendly error messages | `src/api/errors.ts`, `src/i18n/locales/` | `src/api/__tests__/errors.spec.ts` | 🟡 | `AppError` carries an i18n key (`errors.*`, English and German); shown in the UI from Phase 5 |
+| REQ-012 | Loading indicators | `src/components/LoadingState.vue`, `useAsync` (`loading`) | `src/components/__tests__/LoadingState.spec.ts`, `src/composables/__tests__/useAsync.spec.ts` | 🟡 | Component ready (#8); used by the search and details views in Phases 6–7 |
+| REQ-013 | User-friendly error messages | `src/api/errors.ts`, `src/i18n/locales/`, `src/components/ErrorState.vue` | `src/api/__tests__/errors.spec.ts`, `src/components/__tests__/ErrorState.spec.ts` | 🟡 | `ErrorState` shows the translated `AppError` message with Retry (#8); used by the views in Phases 6–7 |
 | REQ-014 | Add / remove favorites | — | — | ⏳ | |
 | REQ-015 | Favorites page | — | — | ⏳ | |
 | REQ-016 | Favorites empty state | — | — | ⏳ | |
@@ -47,8 +47,8 @@ Maps each requirement in [requirements.md](./requirements.md) to the code that i
 | REQ-027 | sit-onyx + icons | `src/main.ts`, `src/views/HomeView.vue` | `src/__tests__/App.spec.ts` | 🟡 | Set up in Phase 1 (D-002); used by every feature phase |
 | REQ-028 | Pagination | — | — | ⏳ | API envelope from Phase 3 (D-004) |
 | REQ-029 | Advanced filters | — | — | ⏳ | Dataset already has genres (`MOVIE_GENRES`), release dates and ratings (Phase 2) |
-| REQ-030 | Vitest + test-utils tests | `vitest.config.ts`, `src/__tests__/setup.ts` | `src/__tests__/App.spec.ts`, `src/i18n/__tests__/detectLocale.spec.ts`, `src/api/mock/__tests__/movies.spec.ts`, `src/api/__tests__/errors.spec.ts`, `src/api/__tests__/movieApi.spec.ts` | 🟡 | Tests are added with each phase; coverage reviewed in Phase 10 |
+| REQ-030 | Vitest + test-utils tests | `vitest.config.ts`, `src/__tests__/setup.ts` | `src/__tests__/App.spec.ts`, `src/i18n/__tests__/detectLocale.spec.ts`, `src/api/mock/__tests__/movies.spec.ts`, `src/api/__tests__/errors.spec.ts`, `src/api/__tests__/movieApi.spec.ts`, `src/router/__tests__/router.spec.ts`, `src/components/__tests__/*.spec.ts`, `src/composables/__tests__/useAsync.spec.ts` | 🟡 | Tests are added with each phase; coverage reviewed in Phase 10 |
 | REQ-031 | vue-i18n | `src/i18n/`, `src/main.ts` | `src/i18n/__tests__/detectLocale.spec.ts` | 🟡 | `en-US` and `de-DE` set up and synced with onyx; UI strings move into locale files as components are built (#17) |
 | REQ-032 | Search state in URL | — | — | ⏳ | Core scope, Phase 6 (D-005) |
 | REQ-033 | Cross-tab favorites sync | — | — | ⏳ | |
-| REQ-034 | Basic accessibility | — | — | ⏳ | Built into each component; audited in Phase 10 |
+| REQ-034 | Basic accessibility | `AppHeader.vue` (landmarks), `LoadingState.vue` (`aria-live`), `ErrorState.vue` (`role="alert"`), `EmptyState.vue` | `LoadingState.spec.ts`, `ErrorState.spec.ts`, `AppHeader.spec.ts` | 🟡 | Built into each component; audited in Phase 10 |
