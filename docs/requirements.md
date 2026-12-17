@@ -36,7 +36,7 @@ Implementation status is tracked in [traceability.md](./traceability.md). Design
 
 | ID | Requirement | Type | Source | Acceptance criteria |
 |---|---|---|---|---|
-| REQ-008 | Search movies by title using a search bar, through asynchronous API requests | Functional | Movie Search | Typing a title shows matching movies; an empty query shows no results or a prompt. |
+| REQ-008 | Search movies by title using a search bar, through asynchronous API requests | Functional | Movie Search | Typing a title shows matching movies; an empty query lists all movies (D-006, D-008). |
 | REQ-009 | Display search results as a list or grid, each showing title, poster and release date | Functional | Movie Search | Each result card shows all three fields; a missing poster shows a fallback image. |
 | REQ-010 | Navigate to the Movie Details page when a movie title or card is clicked | Functional | Movie Details | Clicking a card routes to `/movie/:id`; the browser back button returns to the results. |
 | REQ-011 | Display movie details: plot, cast, director, release year and genres | Functional | Movie Details | All five fields are shown on the details page. |

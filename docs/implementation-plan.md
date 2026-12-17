@@ -45,6 +45,7 @@ Details and reasoning in [decisions.md](./decisions.md).
 | D-005 Search state in the URL is core scope | Accepted | Phase 6 |
 | D-006 Search filters: API shape and behaviour | Accepted | Phase 12 (#16) |
 | D-007 Internationalisation with vue-i18n and a header language switcher | Accepted | Phase 1, Phase 12 (#17) |
+| D-008 Sidebar layout for navigation, search and filters | Accepted | Phase 12 (#37) |
 
 Tooling values: search debounce **400 ms**, Prettier line width **100**.
 
@@ -100,7 +101,7 @@ Issue #2, merged in PR #3: repository files, documentation, Claude Code configur
   }
   interface Paginated<T> { items: T[]; total: number; page: number; pageSize: number } // D-004
   ```
-- `src/api/mock/movies.ts`: 50 movies with all fields (9 per page, so 6 pages in total), so that search, filters and pagination have enough data. `rating` is included now so the filters booster needs no data change.
+- `src/api/mock/movies.ts`: 50 movies with all fields (8 per page, so 7 pages in total; 9 until #37), so that search, filters and pagination have enough data. `rating` is included now so the filters booster needs no data change.
 - Posters: local images in `public/posters/` (or generated placeholders), plus a fallback image for missing posters. No external URLs, as they break over time.
 
 **Tests:** check the dataset (unique IDs, all required fields present, every `posterUrl` points to a file that exists).
@@ -293,6 +294,7 @@ In order of value for the effort:
 | 2 | #16 | Filters | 029 | Genre (checkboxes), year range, minimum rating; applied in the mock API and kept in the URL; genres from `GET /genres`; filters also work without a title (D-006) |
 | 3 | #17 | Internationalisation | 031 | vue-i18n with `en` and `de`; all UI strings in locale files; header language switcher, choice remembered (D-007) |
 | 4 | #18 | Cross-tab sync | 033 | `storage` event listener in the favorites store |
+| 5 | #37 | Sidebar layout | 004, 008, 015, 029 | Navigation, search and filters in a sidebar, drawer on narrow screens, page title bar, all movies by default (D-008) |
 
 Not listed here: sit-onyx (REQ-027) is set up in Phase 1 (D-002), and search state in the URL (REQ-032) is part of Phase 6 (D-005).
 
