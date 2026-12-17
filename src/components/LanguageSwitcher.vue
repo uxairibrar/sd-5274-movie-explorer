@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { iconCheckSmall, iconTranslate } from '@sit-onyx/icons'
+import { iconCheckSmall } from '@sit-onyx/icons'
 import { OnyxButton, OnyxFlyoutMenu, OnyxMenuItem } from 'sit-onyx'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -45,7 +45,6 @@ function choose(next: AppLocale): void {
         class="language-switcher__button"
         :label="current.name"
         :lang="current.lang"
-        :icon="iconTranslate"
         :aria-label="t('language.current', { language: current.name })"
         mode="plain"
         color="neutral"
