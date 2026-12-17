@@ -4,7 +4,7 @@ import type { VueWrapper } from '@vue/test-utils'
 
 import { LOCALE_STORAGE_KEY } from '@/i18n'
 import router from '@/router'
-import AppHeader from '../AppHeader.vue'
+import App from '@/App.vue'
 import LanguageSwitcher from '../LanguageSwitcher.vue'
 
 function toggle(wrapper: VueWrapper) {
@@ -74,17 +74,19 @@ describe('LanguageSwitcher', () => {
     wrapper.unmount()
   })
 
-  it('sits in the header and translates the navigation', async () => {
+  it('sits in the header and translates the whole app, sidebar included', async () => {
     await router.push('/')
     await router.isReady()
-    const wrapper = mount(AppHeader, { global: { plugins: [router] }, attachTo: document.body })
+    const wrapper = mount(App, { global: { plugins: [router] }, attachTo: document.body })
     await flushPromises()
-    expect(wrapper.find('nav').text()).toContain('Favorites')
+    expect(wrapper.find('header .language-switcher').exists()).toBe(true)
+    expect(wrapper.find('aside nav').text()).toContain('Favorites')
 
     await choose(wrapper, 'Deutsch')
 
-    expect(wrapper.find('nav').text()).toContain('Suche')
-    expect(wrapper.find('nav').text()).toContain('Favoriten')
+    expect(wrapper.find('aside nav').text()).toContain('Startseite')
+    expect(wrapper.find('aside nav').text()).toContain('Favoriten')
+    expect(wrapper.find('.page-title-bar h1').text()).toBe('Filme')
     wrapper.unmount()
   })
 })

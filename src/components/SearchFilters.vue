@@ -16,8 +16,7 @@ import { countActiveFilters, NO_FILTERS } from '@/types/movie'
 import type { MovieFilters } from '@/types/movie'
 
 /**
- * Collapsible panel with the advanced search filters: genres, release year range and minimum
- * rating. Presentational: the selected filters come in through `v-model` and every change emits
+ * Collapsible "Filters" group in the sidebar: genres, release year range and minimum rating. Presentational: the selected filters come in through `v-model` and every change emits
  * a complete new filters object.
  */
 const props = defineProps<{
@@ -75,7 +74,7 @@ function clear(): void {
           :label="t('filters.genres')"
           :options="genreOptions"
           :model-value="filters.genres"
-          orientation="horizontal"
+          orientation="vertical"
           @update:model-value="update({ genres: $event ?? [] })"
         />
 
@@ -123,7 +122,6 @@ function clear(): void {
 <style scoped>
 .search-filters {
   width: 100%;
-  max-width: 40rem;
 }
 
 .search-filters__header {
@@ -140,7 +138,7 @@ function clear(): void {
 
 .search-filters__years {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  grid-template-columns: 1fr;
   gap: var(--onyx-density-md);
 }
 

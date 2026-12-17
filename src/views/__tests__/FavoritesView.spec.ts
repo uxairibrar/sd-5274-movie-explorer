@@ -27,7 +27,10 @@ describe('FavoritesView', () => {
   it('shows an empty state with a link to the search when there are no favorites', () => {
     const wrapper = mountView()
 
-    expect(wrapper.find('h1').text()).toBe('Favorites')
+    expect(wrapper.find('h1').exists()).toBe(false) // the title bar shows the page title
+    expect(wrapper.find('.favorites__intro').text()).toBe(
+      'The movies you saved, kept in this browser. Select one to see its details.',
+    )
     expect(wrapper.text()).toContain('No favorites yet')
     const searchLink = wrapper.findAll('a').find((a) => a.text().includes('Search movies'))
     expect(searchLink?.attributes('href')).toBe('/')

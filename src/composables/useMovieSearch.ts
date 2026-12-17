@@ -94,7 +94,7 @@ export function useMovieSearch() {
   const debouncedQuery = useDebounce(query)
   const debouncedFilters = useDebounce(filters)
 
-  const { data, loading, error, execute, retry, reset } = useAsync(
+  const { data, loading, error, execute, retry } = useAsync(
     (signal, searchTerm: string, pageNumber: number, searchFilters: MovieFilters) =>
       searchMovies({ query: searchTerm, page: pageNumber, ...searchFilters }, signal),
   )
@@ -158,8 +158,8 @@ export function useMovieSearch() {
     ([searchTerm, pageNumber, key]) => {
       if (searchTerm !== query.value.trim()) query.value = searchTerm
       if (key !== filtersKey(filters.value)) filters.value = appliedFilters.value
-      if (searchTerm || hasFilters.value) void execute(searchTerm, pageNumber, appliedFilters.value)
-      else reset()
+      // No title and no filters lists every movie, so the page is never empty while idle.
+      void execute(searchTerm, pageNumber, appliedFilters.value)
     },
     { immediate: true },
   )
@@ -176,7 +176,6 @@ export function useMovieSearch() {
     return { start, end: start + results.value.length - 1 }
   })
   const hasResults = computed(() => results.value.length > 0)
-  const isIdle = computed(() => searchedQuery.value === '' && !hasFilters.value)
 
   // A page beyond the last one (e.g. an old link) jumps to the last page instead of showing nothing.
   watch(data, (result) => {
@@ -201,6 +200,5 @@ export function useMovieSearch() {
     error,
     retry,
     hasResults,
-    isIdle,
   }
 }

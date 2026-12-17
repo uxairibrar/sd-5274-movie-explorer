@@ -32,9 +32,13 @@ describe('MovieDetailsView', () => {
     const wrapper = await mountView('inception-2010')
     const text = wrapper.text()
 
-    expect(wrapper.find('h1').text()).toBe('Inception')
+    expect(wrapper.find('h2').text()).toBe('Inception')
+    expect(wrapper.find('.details__intro').text()).toBe(
+      'Plot, director and cast of the movie. Use the star to add it to your favorites.',
+    )
     expect(text).toContain('2010')
     expect(text).toContain(inception.plot)
+    expect(text).toContain(`Rating${inception.rating.toFixed(1)} / 10`)
     expect(text).toContain('Christopher Nolan')
     for (const actor of inception.cast) expect(text).toContain(actor)
     for (const genre of inception.genres) expect(text).toContain(genre)

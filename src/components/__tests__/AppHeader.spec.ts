@@ -1,54 +1,78 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { defineComponent, h } from 'vue'
 import { flushPromises, mount } from '@vue/test-utils'
 
+import { mockMatchMedia } from '@/__tests__/matchMedia'
+import { provideSidebar } from '@/composables/useSidebar'
+import type { SidebarContext } from '@/composables/useSidebar'
 import router from '@/router'
-import { useFavoritesStore } from '@/stores/favorites'
 import AppHeader from '../AppHeader.vue'
 
+let sidebar: SidebarContext | undefined
+
+/** Mounts the header with the shared sidebar state, like `App.vue` provides it. */
 async function mountHeader() {
   await router.push('/')
   await router.isReady()
-  const wrapper = mount(AppHeader, { global: { plugins: [router] } })
+  const Host = defineComponent({
+    setup() {
+      sidebar = provideSidebar()
+      return () => h(AppHeader)
+    },
+  })
+  const wrapper = mount(Host, { global: { plugins: [router] } })
   await flushPromises()
   return wrapper
 }
 
 describe('AppHeader', () => {
-  it('renders the app name inside a header landmark', async () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('renders the app name, linking home, inside a header landmark', async () => {
     const wrapper = await mountHeader()
 
     expect(wrapper.find('header').exists()).toBe(true)
-    expect(wrapper.text()).toContain('Movie Explorer')
+    const home = wrapper.findAll('a').find((link) => link.text().includes('Movie Explorer'))
+    expect(home?.attributes('href')).toBe('/')
   })
 
-  it('links to the search and favorites pages inside a nav landmark', async () => {
+  it('has exactly one home link, not nested in another link', async () => {
     const wrapper = await mountHeader()
-    const links = wrapper.find('nav').findAll('a')
+    const home = wrapper.findAll('a').filter((link) => link.text().includes('Movie Explorer'))
 
-    const search = links.find((link) => link.text().includes('Search'))
-    const favorites = links.find((link) => link.text().includes('Favorites'))
-    expect(search?.attributes('href')).toBe('/')
-    expect(favorites?.attributes('href')).toBe('/favorites')
+    expect(home).toHaveLength(1)
+    expect(wrapper.find('a a').exists()).toBe(false)
   })
 
-  it('shows no count while there are no favorites', async () => {
+  it('no longer contains the page navigation, which moved to the sidebar', async () => {
     const wrapper = await mountHeader()
-    const favorites = wrapper.findAll('a').find((link) => link.text().includes('Favorites'))
 
-    expect(favorites?.text().trim()).toBe('Favorites')
+    expect(wrapper.find('header').text()).not.toContain('Favorites')
+    expect(wrapper.find('header').text()).not.toContain('Home')
   })
 
-  it('shows the number of favorites, also in the link text for screen readers', async () => {
-    const store = useFavoritesStore()
-    store.addFavorite({ id: 'a', title: 'A', releaseDate: '2000-01-01', posterUrl: '/a.svg' })
-    store.addFavorite({ id: 'b', title: 'B', releaseDate: '2000-01-01', posterUrl: '/b.svg' })
-
+  it('shows no menu button on wide screens', async () => {
+    mockMatchMedia(false)
     const wrapper = await mountHeader()
-    const favorites = wrapper.findAll('a').find((link) => link.text().includes('Favorites'))
 
-    const badge = favorites?.find('.app-header__badge')
-    expect(badge?.text()).toBe('2')
-    expect(badge?.attributes('aria-hidden')).toBe('true')
-    expect(favorites?.find('.onyx-visually-hidden').text()).toBe(', 2 movies')
+    expect(wrapper.find('button[aria-controls="app-sidebar"]').exists()).toBe(false)
+  })
+
+  it('opens and closes the sidebar drawer with a labelled menu button on narrow screens', async () => {
+    mockMatchMedia(true)
+    const wrapper = await mountHeader()
+    const menu = () => wrapper.find('button[aria-controls="app-sidebar"]')
+
+    expect(menu().attributes('aria-label')).toBe('Open menu')
+    expect(menu().attributes('aria-expanded')).toBe('false')
+
+    await menu().trigger('click')
+    expect(sidebar?.open.value).toBe(true)
+    expect(menu().attributes('aria-expanded')).toBe('true')
+
+    await menu().trigger('click')
+    expect(sidebar?.open.value).toBe(false)
   })
 })
