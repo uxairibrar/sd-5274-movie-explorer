@@ -1,10 +1,7 @@
-import { existsSync } from 'node:fs'
-import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { isCreditedPerson } from '@/types/movie'
 import { MOVIE_GENRES, movies } from '../movies'
 
-// Vitest runs from the project root (see `root` in vitest.config.ts).
-const publicDir = resolve(process.cwd(), 'public')
 const genres: readonly string[] = MOVIE_GENRES
 
 describe('mock movie dataset', () => {
@@ -36,12 +33,19 @@ describe('mock movie dataset', () => {
     expect(movie.id.endsWith(`-${movie.releaseDate.slice(0, 4)}`)).toBe(true)
   })
 
-  it.each(movies)('$id has a local poster that exists', (movie) => {
-    expect(movie.posterUrl).toBe(`/posters/${movie.id}.svg`)
-    expect(existsSync(`${publicDir}${movie.posterUrl}`)).toBe(true)
+  it.each(movies)('$id has a Wikimedia poster', (movie) => {
+    expect(movie.posterUrl).toMatch(/^https:\/\/(upload|thumb)\.wikimedia\.org\//)
   })
 
-  it('has a fallback poster', () => {
-    expect(existsSync(`${publicDir}/posters/fallback.svg`)).toBe(true)
+  it.each(movies)('$id lists its directors and cast with optional photos', (movie) => {
+    expect(movie.directors?.length).toBeGreaterThan(0)
+    expect(movie.directors?.every(isCreditedPerson)).toBe(true)
+    // Same people and order as the plain `cast` names.
+    expect(movie.castMembers?.map((person) => person.name)).toEqual(movie.cast)
+    expect(movie.castMembers?.every(isCreditedPerson)).toBe(true)
+    const photos = [...(movie.directors ?? []), ...(movie.castMembers ?? [])]
+      .map((person) => person.imageUrl)
+      .filter((url) => url !== null)
+    expect(photos.every((url) => url.startsWith('https://'))).toBe(true)
   })
 })

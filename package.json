@@ -14,8 +14,7 @@
     "format": "prettier --write --experimental-cli src/",
     "format:check": "prettier --check --experimental-cli src/",
     "test": "vitest run",
-    "test:watch": "vitest",
-    "generate:posters": "jiti scripts/generate-posters.ts"
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@fontsource-variable/source-sans-3": "^5.3.2",

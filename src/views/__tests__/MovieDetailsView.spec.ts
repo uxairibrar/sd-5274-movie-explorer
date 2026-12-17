@@ -47,16 +47,39 @@ describe('MovieDetailsView', () => {
   it('shows the poster with meaningful alt text', async () => {
     const img = (await mountView('inception-2010')).find('img')
 
-    expect(img.attributes('src')).toBe('/posters/inception-2010.svg')
+    expect(img.attributes('src')).toMatch(/^https:\/\/(upload|thumb)\.wikimedia\.org\//)
     expect(img.attributes('alt')).toBe('Poster of Inception')
+    expect(img.attributes('referrerpolicy')).toBe('no-referrer')
   })
 
-  it('falls back to the placeholder poster when the image fails to load', async () => {
+  it('shows a labelled placeholder when the poster fails to load', async () => {
     const wrapper = await mountView('inception-2010')
 
-    await wrapper.find('img').trigger('error')
+    await wrapper.find('img.details__poster').trigger('error')
 
-    expect(wrapper.find('img').attributes('src')).toBe('/posters/fallback.svg')
+    expect(wrapper.find('img.details__poster').exists()).toBe(false)
+    expect(wrapper.find('.details__poster[role="img"]').attributes('aria-label')).toBe(
+      'Poster of Inception',
+    )
+  })
+
+  it('lists the director and cast with their names and roles', async () => {
+    const cast = movies.find((movie) => movie.id === 'inception-2010')?.cast ?? []
+    const wrapper = await mountView('inception-2010')
+    const people = wrapper.findAll('.details__person')
+
+    expect(wrapper.find('.details__people h3').text()).toBe('Director & cast')
+    expect(people[0]?.text()).toContain('Christopher Nolan')
+    expect(people[0]?.text()).toContain('Director')
+    expect(cast.length).toBeGreaterThan(0)
+    expect(people).toHaveLength(1 + cast.length)
+    expect(people.slice(1).map((person) => person.find('.details__person-name').text())).toEqual(
+      cast,
+    )
+    // The visible name labels each person, so the avatar is hidden from screen readers.
+    expect(
+      people.every((person) => person.find('.onyx-avatar').attributes('aria-hidden') === 'true'),
+    ).toBe(true)
   })
 
   it('shows a "Movie not found" state with a link to search for an unknown ID', async () => {

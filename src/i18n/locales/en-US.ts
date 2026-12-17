@@ -76,6 +76,8 @@ export default {
     ratingValue: '{rating} / 10',
     director: 'Director',
     cast: 'Cast',
+    castMember: 'Cast',
+    people: 'Director & cast',
     notFoundTitle: 'Movie not found',
     notFoundHint: 'There is no movie with this ID. The link may be wrong or out of date.',
   },

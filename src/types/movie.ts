@@ -5,11 +5,18 @@ export interface MovieSummary {
   title: string
   /** ISO date, `YYYY-MM-DD`. */
   releaseDate: string
-  /** Path to a local poster image, e.g. `/posters/inception-2010.svg`. */
+  /** Poster image URL, hotlinked from Wikimedia (D-009). */
   posterUrl: string
 }
 
 /** A movie with every field, as shown on the details page. */
+/** A director or cast member, with a photo when one is available. */
+export interface CreditedPerson {
+  name: string
+  /** Image URL, or `null` when there is no photo (the UI shows initials). */
+  imageUrl: string | null
+}
+
 export interface MovieDetails extends MovieSummary {
   plot: string
   director: string
@@ -17,6 +24,20 @@ export interface MovieDetails extends MovieSummary {
   genres: string[]
   /** Rating from 0 to 10 with one decimal. */
   rating: number
+  /** Directors with photos (some movies have two). Optional: `director` stays the plain name. */
+  directors?: CreditedPerson[]
+  /** Cast with photos, in the same order as `cast`. */
+  castMembers?: CreditedPerson[]
+}
+
+/** Whether a value is a `CreditedPerson`. */
+export function isCreditedPerson(value: unknown): value is CreditedPerson {
+  if (typeof value !== 'object' || value === null) return false
+  const candidate: Record<string, unknown> = { ...value }
+  return (
+    typeof candidate.name === 'string' &&
+    (candidate.imageUrl === null || typeof candidate.imageUrl === 'string')
+  )
 }
 
 /** One page of a list response (D-004). */
