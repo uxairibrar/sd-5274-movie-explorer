@@ -7,11 +7,11 @@ const { t } = useI18n()
 </script>
 
 <template>
-  <main class="home">
+  <section class="home">
     <OnyxIcon :icon="iconSearch" size="48px" color="primary" />
     <OnyxHeadline is="h1">{{ t('app.title') }}</OnyxHeadline>
     <p>{{ t('home.intro') }}</p>
-  </main>
+  </section>
 </template>
 
 <style scoped>

@@ -20,9 +20,9 @@ A running, empty Vue app with tooling, CI, the mock API and routing in place.
 | Issue | Phase | Work item | Requirements | Status |
 |---|---|---|---|---|
 | #4 | 1 | Initialize the Vue application with sit-onyx and CI | REQ-001, REQ-002, REQ-025, REQ-027 | ✅ |
-| #5 | 2 | Domain types and mock movie dataset | REQ-006 | 🟡 |
-| #6 | 3 | API layer and mock API (latency, failures) | REQ-006, REQ-022, REQ-023, REQ-026 | 🟡 |
-| #7 | 4 | Layout, routing and lazy-loaded views | REQ-004, REQ-020 | ⏳ |
+| #5 | 2 | Domain types and mock movie dataset | REQ-006 | ✅ |
+| #6 | 3 | API layer and mock API (latency, failures) | REQ-006, REQ-022, REQ-023, REQ-026 | ✅ |
+| #7 | 4 | Layout, routing and lazy-loaded views | REQ-004, REQ-020 | 🟡 |
 
 ## M2 — Core Features
 

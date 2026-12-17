@@ -6,8 +6,25 @@ export default {
   app: {
     title: 'Movie Explorer',
   },
+  nav: {
+    search: 'Search',
+    favorites: 'Favorites',
+  },
   home: {
     intro: 'Search for movies, view their details and keep a list of favorites.',
+  },
+  details: {
+    title: 'Movie details',
+    placeholder: 'Details for "{id}" are coming soon.',
+  },
+  favorites: {
+    title: 'Favorites',
+    placeholder: 'Your favorite movies will appear here.',
+  },
+  notFound: {
+    title: 'Page not found',
+    description: "The page you're looking for doesn't exist.",
+    backToSearch: 'Back to search',
   },
   errors: {
     network: 'Could not connect. Check your internet connection and try again.',
