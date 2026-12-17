@@ -186,7 +186,7 @@ Design `useAsync` against its two known consumers (search and details) and no mo
 
 - `src/composables/useDebounce.ts`: debounced ref (default 400 ms).
 - `src/composables/useMovieSearch.ts`
-  - reads the initial `query` (and `page`, default 1) from `route.query.q` / `route.query.page`
+  - reads the initial `query` from `route.query.q` (`page` is added with pagination, #15)
   - the input updates a local `query` ref; the debounced value is written back with `router.replace`, so typing doesn't fill the history
   - reacts to `route.query` changes (back, forward, reload, shared link) and calls `searchMovies` through `useAsync`
   - doesn't search for an empty or whitespace query, and removes `q` from the URL in that case
@@ -287,7 +287,7 @@ In order of value for the effort:
 
 | Order | Issue | Booster | Requirement | Notes |
 |---|---|---|---|---|
-| 1 | #15 | Pagination | 028 | The API already returns `Paginated<T>` (D-004): set a real page size in the mock and add Previous/Next controls; `page` is already in the URL (D-005) |
+| 1 | #15 | Pagination | 028 | The API already returns `Paginated<T>` (D-004): set a real page size in the mock, add Previous/Next controls and add `page` to the URL next to `q` (D-005) |
 | 2 | #16 | Filters | 029 | Genre (checkboxes), year range, minimum rating; applied in the mock API and kept in the URL |
 | 3 | #17 | Internationalisation | 031 | vue-i18n with `en` and `de`; move all UI strings into locale files |
 | 4 | #18 | Cross-tab sync | 033 | `storage` event listener in the favorites store |

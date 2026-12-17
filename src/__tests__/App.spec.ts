@@ -12,7 +12,8 @@ describe('App', () => {
     const wrapper = mount(App, { global: { plugins: [router] } })
     await flushPromises()
 
-    expect(wrapper.find('h1').text()).toBe('Movie Explorer')
+    expect(wrapper.find('header').text()).toContain('Movie Explorer')
+    expect(wrapper.find('main h1').text()).toBe('Search movies')
     expect(wrapper.find('.onyx-headline').exists()).toBe(true)
     expect(wrapper.find('.onyx-icon').exists()).toBe(true)
   })

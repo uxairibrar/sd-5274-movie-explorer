@@ -17,6 +17,8 @@ export interface UseAsyncReturn<T, A extends unknown[]> {
   execute: (...args: A) => Promise<void>
   /** Repeats the last request with the same arguments. Does nothing before the first `execute`. */
   retry: () => Promise<void>
+  /** Cancels any running request and returns to the initial, idle state. */
+  reset: () => void
 }
 
 /**
@@ -68,6 +70,17 @@ export function useAsync<T, A extends unknown[] = []>(fn: AsyncFn<T, A>): UseAsy
     return lastArgs ? execute(...lastArgs) : Promise.resolve()
   }
 
+  function reset(): void {
+    controller?.abort()
+    controller = undefined
+    // Invalidates any running request, so its response can no longer update state.
+    latestRequestId++
+    lastArgs = undefined
+    data.value = null
+    error.value = null
+    loading.value = false
+  }
+
   if (getCurrentScope()) {
     onScopeDispose(() => {
       disposed = true
@@ -75,5 +88,5 @@ export function useAsync<T, A extends unknown[] = []>(fn: AsyncFn<T, A>): UseAsy
     })
   }
 
-  return { data, loading, error, execute, retry }
+  return { data, loading, error, execute, retry, reset }
 }

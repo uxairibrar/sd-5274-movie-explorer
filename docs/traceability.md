@@ -10,7 +10,7 @@ Maps each requirement in [requirements.md](./requirements.md) to the code that i
 |---|---|---|---|---|---|
 | REQ-001 | Vue 3 + TypeScript | `package.json`, `tsconfig.app.json` (strict) | `npm run type-check` (CI) | ✅ | |
 | REQ-002 | `<script setup lang="ts">` | `src/App.vue`, `src/views/HomeView.vue` | — | 🟡 | Applies to every new component; re-checked in Phase 10 |
-| REQ-003 | Reusable composables | `src/composables/useAsync.ts` | `src/composables/__tests__/useAsync.spec.ts` | 🟡 | Shared async state (#8); search and details composables follow in Phases 6–7 |
+| REQ-003 | Reusable composables | `src/composables/useAsync.ts`, `useDebounce.ts`, `useMovieSearch.ts` | `src/composables/__tests__/` | 🟡 | Async state (#8), debounce and search (#9); details composable follows in Phase 7 |
 | REQ-004 | Vue Router (Home / Details / Favorites) | `src/router/index.ts`, `src/components/AppHeader.vue`, `src/App.vue` | `src/router/__tests__/router.spec.ts`, `src/components/__tests__/AppHeader.spec.ts` | ✅ | Home, Details (`/movie/:id`), Favorites and a catch-all not-found route; header navigation (#7) |
 | REQ-005 | Pinia favorites store | — | — | ⏳ | |
 | REQ-006 | Simulated movie API | `src/types/movie.ts`, `src/api/mock/movies.ts`, `src/api/mock/handlers.ts`, `src/api/movieApi.ts`, `public/posters/` | `src/api/mock/__tests__/movies.spec.ts`, `src/api/__tests__/movieApi.spec.ts` | ✅ | `axios-mock-adapter` (D-001): `GET /movies` (search, `Paginated<MovieSummary>`, D-004) and `GET /movies/:id` (details or 404); 50-movie dataset with generated SVG posters |
@@ -20,20 +20,20 @@ Maps each requirement in [requirements.md](./requirements.md) to the code that i
 
 | ID | Requirement | Implemented in | Tested in | Status | Notes |
 |---|---|---|---|---|---|
-| REQ-008 | Search by title | — | — | ⏳ | |
-| REQ-009 | Results: title, poster, release date | — | — | ⏳ | |
+| REQ-008 | Search by title | `src/composables/useMovieSearch.ts`, `src/components/SearchBar.vue`, `src/views/HomeView.vue` | `src/composables/__tests__/useMovieSearch.spec.ts` | ✅ | Case-insensitive title search; idle, loading, error, no-results and results states (#9) |
+| REQ-009 | Results: title, poster, release date | `src/components/MovieCard.vue`, `src/components/MovieGrid.vue` | `src/components/__tests__/MovieCard.spec.ts` | ✅ | Poster with alt text and fallback, title, localized release date (#9) |
 | REQ-010 | Card → details navigation | — | — | ⏳ | |
 | REQ-011 | Details: plot, cast, director, year, genres | — | — | ⏳ | |
-| REQ-012 | Loading indicators | `src/components/LoadingState.vue`, `useAsync` (`loading`) | `src/components/__tests__/LoadingState.spec.ts`, `src/composables/__tests__/useAsync.spec.ts` | 🟡 | Component ready (#8); used by the search and details views in Phases 6–7 |
-| REQ-013 | User-friendly error messages | `src/api/errors.ts`, `src/i18n/locales/`, `src/components/ErrorState.vue` | `src/api/__tests__/errors.spec.ts`, `src/components/__tests__/ErrorState.spec.ts` | 🟡 | `ErrorState` shows the translated `AppError` message with Retry (#8); used by the views in Phases 6–7 |
+| REQ-012 | Loading indicators | `src/components/LoadingState.vue`, `useAsync` (`loading`) | `src/components/__tests__/LoadingState.spec.ts`, `src/composables/__tests__/useAsync.spec.ts` | 🟡 | Used by search (#9); details view follows in Phase 7 |
+| REQ-013 | User-friendly error messages | `src/api/errors.ts`, `src/i18n/locales/`, `src/components/ErrorState.vue` | `src/api/__tests__/errors.spec.ts`, `src/components/__tests__/ErrorState.spec.ts`, `src/composables/__tests__/useMovieSearch.spec.ts` | 🟡 | Used by search with Retry (#9, try the query `error`); details view follows in Phase 7 |
 | REQ-014 | Add / remove favorites | — | — | ⏳ | |
 | REQ-015 | Favorites page | — | — | ⏳ | |
 | REQ-016 | Favorites empty state | — | — | ⏳ | |
 | REQ-017 | localStorage persistence | — | — | ⏳ | |
 | REQ-018 | Invalid movie ID handling | — | — | ⏳ | |
-| REQ-019 | Computed properties | — | — | ⏳ | |
+| REQ-019 | Computed properties | `useMovieSearch.ts` (`results`, `hasResults`, `isIdle`), `MovieCard.vue` (date, poster, link) | `useMovieSearch.spec.ts`, `MovieCard.spec.ts` | 🟡 | Also used in the details view and favorites store (Phases 7–8) |
 | REQ-020 | Route lazy loading | `src/router/index.ts` (dynamic `import()`) | `src/router/__tests__/router.spec.ts`, `npm run build` | ✅ | Every view is its own chunk (`HomeView`, `MovieDetailsView`, `FavoritesView`, `NotFoundView`) |
-| REQ-021 | Debounced search | — | — | ⏳ | |
+| REQ-021 | Debounced search | `src/composables/useDebounce.ts` (400 ms), `useMovieSearch.ts` | `useDebounce.spec.ts`, `useMovieSearch.spec.ts` | ✅ | One request after typing pauses (#9) |
 | REQ-022 | Simulated latency | `src/api/mock/config.ts`, `src/api/mock/handlers.ts` | — | ✅ | Random 300–900 ms per request; 0 ms under Vitest |
 | REQ-023 | Simulated failures | `src/api/mock/handlers.ts`, `src/api/errors.ts` | `src/api/__tests__/movieApi.spec.ts`, `src/api/__tests__/errors.spec.ts` | ✅ | Query or movie ID `error` returns a 500, mapped to `AppError` `server`; no random failures |
 | REQ-024 | Clean, modular, documented code | — | — | ⏳ | |
@@ -49,6 +49,6 @@ Maps each requirement in [requirements.md](./requirements.md) to the code that i
 | REQ-029 | Advanced filters | — | — | ⏳ | Dataset already has genres (`MOVIE_GENRES`), release dates and ratings (Phase 2) |
 | REQ-030 | Vitest + test-utils tests | `vitest.config.ts`, `src/__tests__/setup.ts` | `src/__tests__/App.spec.ts`, `src/i18n/__tests__/detectLocale.spec.ts`, `src/api/mock/__tests__/movies.spec.ts`, `src/api/__tests__/errors.spec.ts`, `src/api/__tests__/movieApi.spec.ts`, `src/router/__tests__/router.spec.ts`, `src/components/__tests__/*.spec.ts`, `src/composables/__tests__/useAsync.spec.ts` | 🟡 | Tests are added with each phase; coverage reviewed in Phase 10 |
 | REQ-031 | vue-i18n | `src/i18n/`, `src/main.ts` | `src/i18n/__tests__/detectLocale.spec.ts` | 🟡 | `en-US` and `de-DE` set up and synced with onyx; UI strings move into locale files as components are built (#17) |
-| REQ-032 | Search state in URL | — | — | ⏳ | Core scope, Phase 6 (D-005) |
+| REQ-032 | Search state in URL | `src/composables/useMovieSearch.ts` | `src/composables/__tests__/useMovieSearch.spec.ts` | 🟡 | `?q=` done in #9 (reload, back, shared links); `?page=` comes with pagination (#15, D-005) |
 | REQ-033 | Cross-tab favorites sync | — | — | ⏳ | |
 | REQ-034 | Basic accessibility | `AppHeader.vue` (landmarks), `LoadingState.vue` (`aria-live`), `ErrorState.vue` (`role="alert"`), `EmptyState.vue` | `LoadingState.spec.ts`, `ErrorState.spec.ts`, `AppHeader.spec.ts` | 🟡 | Built into each component; audited in Phase 10 |
