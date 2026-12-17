@@ -26,6 +26,9 @@ beforeEach(() => {
 
 /** Dispose every store after each test, so store side effects (e.g. the favorites tab-sync listener) don't leak. */
 afterEach(() => {
+  // A test may switch the language; switch back so the next test sees English again.
+  i18n.global.locale.value = 'en-US'
+
   const pinia = getActivePinia()
   if (pinia) for (const store of getStores(pinia)) store.$dispose()
 })

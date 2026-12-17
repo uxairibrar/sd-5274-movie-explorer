@@ -6,6 +6,10 @@ export default {
   app: {
     title: 'Movie Explorer',
   },
+  language: {
+    label: 'Language',
+    current: 'Language: {language}',
+  },
   nav: {
     search: 'Search',
     favorites: 'Favorites',
