@@ -13,6 +13,7 @@ A Vue 3 + TypeScript application to search for movies, view their details and ke
 - Favorites list, managed with Pinia, persisted in `localStorage` and kept in sync across open tabs
 - Loading and error states, plus handling for invalid routes
 - Lazy-loaded routes
+- English and German UI with a language dropdown in the header; the choice is remembered
 
 The full list is in [docs/requirements.md](docs/requirements.md).
 

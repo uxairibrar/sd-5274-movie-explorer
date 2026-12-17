@@ -4,6 +4,7 @@ import { OnyxBadge, OnyxIcon, OnyxNavBar, OnyxNavItem } from 'sit-onyx'
 import { useI18n } from 'vue-i18n'
 
 import { useFavoritesStore } from '@/stores/favorites'
+import LanguageSwitcher from './LanguageSwitcher.vue'
 
 /**
  * App-wide header: app name (links home) and the main navigation.
@@ -11,6 +12,7 @@ import { useFavoritesStore } from '@/stores/favorites'
  * wired into onyx, so the active item follows the current route.
  * The Favorites item shows the number of favorites; the badge is hidden from screen readers
  * and the count is part of the link text instead ("Favorites, 3 movies").
+ * The language switcher sits in the context area on the right.
  */
 const { t } = useI18n()
 const favorites = useFavoritesStore()
@@ -29,5 +31,9 @@ const favorites = useFavoritesStore()
         <span class="onyx-visually-hidden">{{ t('nav.favoritesCount', favorites.count) }}</span>
       </template>
     </OnyxNavItem>
+
+    <template #contextArea>
+      <LanguageSwitcher />
+    </template>
   </OnyxNavBar>
 </template>
