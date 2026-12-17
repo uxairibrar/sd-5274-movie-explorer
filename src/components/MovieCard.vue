@@ -80,6 +80,11 @@ const formattedReleaseDate = computed(() =>
   border-radius: var(--onyx-radius-sm);
 }
 
+/* onyx headlines are position: relative, which would keep the stretched link inside the title. */
+.movie-card__title {
+  position: static;
+}
+
 .movie-card__link {
   color: inherit;
   text-decoration: none;
