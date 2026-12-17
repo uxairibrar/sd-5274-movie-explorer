@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 
+import { setLocale } from '@/__tests__/setLocale'
 import { NO_FILTERS } from '@/types/movie'
 import type { MovieFilters } from '@/types/movie'
 import SearchFilters from '../SearchFilters.vue'
@@ -56,6 +57,21 @@ describe('SearchFilters', () => {
     for (const genre of GENRES) {
       expect(wrapper.find(`input[type="checkbox"][value="${genre}"]`).exists()).toBe(true)
     }
+  })
+
+  it('translates and sorts the genre labels in German, keeping the English values', async () => {
+    await setLocale('de-DE')
+    const wrapper = mount(SearchFilters, {
+      props: { genres: ['Comedy', 'Adventure', 'War'], modelValue: { ...NO_FILTERS, genres: [] } },
+    })
+    await open(wrapper)
+
+    const text = wrapper.text()
+    const positions = ['Abenteuer', 'Komödie', 'Kriegsfilm'].map((label) => text.indexOf(label))
+    expect(positions.every((position) => position >= 0)).toBe(true)
+    expect(positions).toEqual([...positions].sort((a, b) => a - b))
+    const values = wrapper.findAll('input[type="checkbox"]').map((box) => box.attributes('value'))
+    expect(values).toEqual(['Adventure', 'Comedy', 'War'])
   })
 
   it('emits the selected genres', async () => {
