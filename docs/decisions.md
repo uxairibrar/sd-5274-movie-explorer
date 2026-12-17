@@ -88,11 +88,33 @@ Short records of the main design choices: what was decided and why. Each entry l
 
 **Options:**
 - **Local ref now, URL later:** Phase 6 is slightly simpler, but `useMovieSearch` and its tests have to be restructured when the booster is added.
-- **URL as the source of truth from Phase 6:** the debounced query (and page) are written to `route.query` with `router.replace`, and the search reacts to `route.query`.
+- **URL as the source of truth from Phase 6:** the debounced query is written to `route.query` with `router.replace`, and the search reacts to `route.query`.
 
-**Decision:** Build URL state as part of Phase 6.
+**Decision:** Build URL state as part of Phase 6, with only the query (`?q=`). The page number (`?page=`) is added together with pagination (#15), so the URL never carries a parameter that does nothing.
 
 **Why:** The extra work is small when done first and expensive later. Reload, back and shareable links also make the search feel finished, which matters to reviewers. REQ-032 stays a Booster in `requirements.md` because the brief lists it as optional.
+
+---
+
+## D-006: Search filters: API shape and behaviour
+
+**Status:** Accepted
+**Related:** REQ-008, REQ-029, REQ-032
+
+**Context:** The filters booster (#16) adds genre, release year range and minimum rating to the search. It affects the API's signature, where the list of genres comes from, and what an empty search box means.
+
+**Options:**
+- **API signature:** more positional arguments (`searchMovies(query, page, signal, filters)`), or one params object.
+- **Genre list:** hard-coded in the UI, derived from the mock data in the UI, or served by the API.
+- **Empty search box:** always idle, or idle only when no filter is set either.
+
+**Decision:**
+- `searchMovies({ query, page, genres, yearFrom, yearTo, minRating }, signal)` takes one params object; unset filters are not sent.
+- A new `GET /genres` endpoint serves the dataset's genre list (`MOVIE_GENRES`), sorted, loaded by `useGenres`.
+- Filters work on their own: with no title but at least one filter, the search runs (an empty query matches every title). Only no title and no filters is idle.
+- Filters are kept in the URL next to `q` (`genre` repeated, `yearFrom`, `yearTo`, `minRating`) and, like typing, are debounced and written with `router.replace`; a change resets the page to 1.
+
+**Why:** A params object scales to more filters without argument-order mistakes and matches how a real search API is called. The UI may not import mock data (`.claude/rules/api.md`), and a hard-coded list would drift from the data; an endpoint keeps one source of truth. Browsing by filters alone ("horror from the 1980s") is a natural use of filters. Keeping filters in the URL extends D-005, so shared links and reloads restore them too.
 
 ---
 

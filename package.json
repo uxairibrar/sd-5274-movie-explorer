@@ -14,11 +14,14 @@
     "format": "prettier --write --experimental-cli src/",
     "format:check": "prettier --check --experimental-cli src/",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "generate:posters": "jiti scripts/generate-posters.ts"
   },
   "dependencies": {
     "@fontsource-variable/source-sans-3": "^5.3.2",
     "@sit-onyx/icons": "^1.14.0",
+    "axios": "^1.22.0",
+    "axios-mock-adapter": "^2.1.0",
     "pinia": "^4.1.0",
     "sit-onyx": "^1.23.1",
     "vue": "^3.5.47",

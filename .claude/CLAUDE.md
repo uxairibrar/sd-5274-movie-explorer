@@ -6,6 +6,8 @@ Guidance for Claude Code in this repository.
 
 Movie Explorer: a Vue 3 + TypeScript app to search movies, view details and manage favorites, backed by a simulated (mock) API. It is a take-home assignment, so clean structure, documentation and traceability matter as much as the features.
 
+**At the start of every session, read `.claude/HANDOVER.md`** (current state, next steps, decisions not yet in the docs). If it is missing, continue without it.
+
 ## Source of truth
 
 | What | Where |
@@ -21,7 +23,7 @@ Movie Explorer: a Vue 3 + TypeScript app to search movies, view details and mana
 
 Vue 3 (Composition API, `<script setup lang="ts">`), TypeScript (strict), Vue Router, Pinia, Vite, sit-onyx + @sit-onyx/icons, Axios + axios-mock-adapter, Vitest + @vue/test-utils, ESLint + Prettier.
 
-Design decisions are recorded in `docs/decisions.md` (D-001 to D-005) and the build order in `docs/implementation-plan.md`.
+Design decisions are recorded in `docs/decisions.md` (D-001 to D-006) and the build order in `docs/implementation-plan.md`.
 
 ## Commands
 
@@ -81,11 +83,17 @@ src/
 
 Path-specific rules load automatically from `.claude/rules/`: `vue.md` (components), `testing.md` (tests), `api.md` (API and mock), `stores.md` (Pinia).
 
+## Working with the user
+
+- Work in small steps. For multi-file work, show the planned files first and wait for a go-ahead before writing content.
+- Don't change `docs/`, the implementation plan or GitHub issues unless asked. When the user states a decision, acknowledge it and ask before writing it anywhere.
+- Don't commit, push, open PRs, switch branches, stash or delete files unless asked.
+- When in doubt between options, give a short recommendation and ask instead of guessing.
+
 ## Git workflow
 
 - Branch from `develop`: `feature|fix|chore/<issue>-<slug>`. PRs target `develop`.
 - Commit messages: UPPERCASE type prefix (`FEAT`, `FIX`, `DOC`, `CHORE`, …) ending with `Refs #<issue>`; use `/getCommitMessage`.
-- Commit, push or open PRs only when asked.
 
 ## Definition of done
 
@@ -98,3 +106,4 @@ Path-specific rules load automatically from `.claude/rules/`: `vue.md` (componen
 
 - `/getCommitMessage`: drafts a commit message for the current changes.
 - `/getBriefAudit`: audits the project against the brief and requirements.
+- `/getHandover`: updates `.claude/HANDOVER.md` at the end of a session.

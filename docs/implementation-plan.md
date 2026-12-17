@@ -43,6 +43,7 @@ Details and reasoning in [decisions.md](./decisions.md).
 | D-003 Favorites stored as movie summaries | Accepted | Phase 8 |
 | D-004 Paginated response envelope from the start | Accepted | Phase 3, Phase 12 |
 | D-005 Search state in the URL is core scope | Accepted | Phase 6 |
+| D-006 Search filters: API shape and behaviour | Accepted | Phase 12 (#16) |
 
 Tooling values: search debounce **400 ms**, Prettier line width **100**.
 
@@ -98,7 +99,7 @@ Issue #2, merged in PR #3: repository files, documentation, Claude Code configur
   }
   interface Paginated<T> { items: T[]; total: number; page: number; pageSize: number } // D-004
   ```
-- `src/api/mock/movies.ts`: 30–50 movies (aim for about 40) with all fields, so that search, filters and pagination have enough data. `rating` is included now so the filters booster needs no data change.
+- `src/api/mock/movies.ts`: 50 movies with all fields (9 per page, so 6 pages in total), so that search, filters and pagination have enough data. `rating` is included now so the filters booster needs no data change.
 - Posters: local images in `public/posters/` (or generated placeholders), plus a fallback image for missing posters. No external URLs, as they break over time.
 
 **Tests:** check the dataset (unique IDs, all required fields present, every `posterUrl` points to a file that exists).
@@ -186,7 +187,7 @@ Design `useAsync` against its two known consumers (search and details) and no mo
 
 - `src/composables/useDebounce.ts`: debounced ref (default 400 ms).
 - `src/composables/useMovieSearch.ts`
-  - reads the initial `query` (and `page`, default 1) from `route.query.q` / `route.query.page`
+  - reads the initial `query` from `route.query.q` (`page` is added with pagination, #15)
   - the input updates a local `query` ref; the debounced value is written back with `router.replace`, so typing doesn't fill the history
   - reacts to `route.query` changes (back, forward, reload, shared link) and calls `searchMovies` through `useAsync`
   - doesn't search for an empty or whitespace query, and removes `q` from the URL in that case
@@ -287,8 +288,8 @@ In order of value for the effort:
 
 | Order | Issue | Booster | Requirement | Notes |
 |---|---|---|---|---|
-| 1 | #15 | Pagination | 028 | The API already returns `Paginated<T>` (D-004): set a real page size in the mock and add Previous/Next controls; `page` is already in the URL (D-005) |
-| 2 | #16 | Filters | 029 | Genre (checkboxes), year range, minimum rating; applied in the mock API and kept in the URL |
+| 1 | #15 | Pagination | 028 | The API already returns `Paginated<T>` (D-004): set a real page size in the mock, add Previous/Next controls and add `page` to the URL next to `q` (D-005) |
+| 2 | #16 | Filters | 029 | Genre (checkboxes), year range, minimum rating; applied in the mock API and kept in the URL; genres from `GET /genres`; filters also work without a title (D-006) |
 | 3 | #17 | Internationalisation | 031 | vue-i18n with `en` and `de`; move all UI strings into locale files |
 | 4 | #18 | Cross-tab sync | 033 | `storage` event listener in the favorites store |
 

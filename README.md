@@ -6,9 +6,11 @@ A Vue 3 + TypeScript application to search for movies, view their details and ke
 
 ## Features (planned)
 
-- Search movies by title, with a debounced search
+- Search movies by title, with a debounced search and paginated results (9 per page)
+- Filters for genre, release year range and minimum rating, also usable without a title
+- Search, filters and page kept in the URL, so reload, back/forward and shared links restore them
 - Movie details page: plot, cast, director, release year and genres
-- Favorites list, managed with Pinia and persisted in `localStorage`
+- Favorites list, managed with Pinia, persisted in `localStorage` and kept in sync across open tabs
 - Loading and error states, plus handling for invalid routes
 - Lazy-loaded routes
 
@@ -57,6 +59,7 @@ npm run dev     # start the dev server at http://localhost:5173
 | `npm run format:check` | Check formatting without changing files |
 | `npm run test` | Run unit and component tests once |
 | `npm run test:watch` | Run tests in watch mode |
+| `npm run generate:posters` | Regenerate the SVG placeholder posters in `public/posters/` from the mock dataset |
 
 ### Continuous integration
 
