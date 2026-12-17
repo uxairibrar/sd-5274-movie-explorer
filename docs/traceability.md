@@ -11,7 +11,7 @@ Maps each requirement in [requirements.md](./requirements.md) to the code that i
 | REQ-001 | Vue 3 + TypeScript | `package.json`, `tsconfig.app.json` (strict) | `npm run type-check` (CI) | ✅ | |
 | REQ-002 | `<script setup lang="ts">` | `src/App.vue`, `src/views/HomeView.vue` | — | 🟡 | Applies to every new component; re-checked in Phase 10 |
 | REQ-003 | Reusable composables | — | — | ⏳ | |
-| REQ-004 | Vue Router (Home / Details / Favorites) | `src/router/index.ts` | — | 🟡 | Only the placeholder `home` route exists; Details, Favorites and not-found routes in Phase 4 |
+| REQ-004 | Vue Router (Home / Details / Favorites) | `src/router/index.ts`, `src/components/AppHeader.vue`, `src/App.vue` | `src/router/__tests__/router.spec.ts`, `src/components/__tests__/AppHeader.spec.ts` | ✅ | Home, Details (`/movie/:id`), Favorites and a catch-all not-found route; header navigation (#7) |
 | REQ-005 | Pinia favorites store | — | — | ⏳ | |
 | REQ-006 | Simulated movie API | `src/types/movie.ts`, `src/api/mock/movies.ts`, `src/api/mock/handlers.ts`, `src/api/movieApi.ts`, `public/posters/` | `src/api/mock/__tests__/movies.spec.ts`, `src/api/__tests__/movieApi.spec.ts` | ✅ | `axios-mock-adapter` (D-001): `GET /movies` (search, `Paginated<MovieSummary>`, D-004) and `GET /movies/:id` (details or 404); 50-movie dataset with generated SVG posters |
 | REQ-007 | README (run, test, lint, deps) | `README.md` (Getting started, Scripts) | — | 🟡 | Setup and scripts documented; finalised in Phase 11 |
@@ -32,7 +32,7 @@ Maps each requirement in [requirements.md](./requirements.md) to the code that i
 | REQ-017 | localStorage persistence | — | — | ⏳ | |
 | REQ-018 | Invalid movie ID handling | — | — | ⏳ | |
 | REQ-019 | Computed properties | — | — | ⏳ | |
-| REQ-020 | Route lazy loading | `src/router/index.ts` (dynamic `import()`) | `npm run build` (separate `HomeView` chunk) | 🟡 | Applies to every view added in Phase 4 |
+| REQ-020 | Route lazy loading | `src/router/index.ts` (dynamic `import()`) | `src/router/__tests__/router.spec.ts`, `npm run build` | ✅ | Every view is its own chunk (`HomeView`, `MovieDetailsView`, `FavoritesView`, `NotFoundView`) |
 | REQ-021 | Debounced search | — | — | ⏳ | |
 | REQ-022 | Simulated latency | `src/api/mock/config.ts`, `src/api/mock/handlers.ts` | — | ✅ | Random 300–900 ms per request; 0 ms under Vitest |
 | REQ-023 | Simulated failures | `src/api/mock/handlers.ts`, `src/api/errors.ts` | `src/api/__tests__/movieApi.spec.ts`, `src/api/__tests__/errors.spec.ts` | ✅ | Query or movie ID `error` returns a 500, mapped to `AppError` `server`; no random failures |

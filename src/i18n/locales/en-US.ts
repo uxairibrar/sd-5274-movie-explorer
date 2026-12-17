@@ -6,6 +6,10 @@ export default {
   app: {
     title: 'Movie Explorer',
   },
+  nav: {
+    search: 'Search',
+    favorites: 'Favorites',
+  },
   home: {
     intro: 'Search for movies, view their details and keep a list of favorites.',
   },

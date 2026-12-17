@@ -5,6 +5,10 @@ const deDE: MessageSchema = {
   app: {
     title: 'Movie Explorer',
   },
+  nav: {
+    search: 'Suche',
+    favorites: 'Favoriten',
+  },
   home: {
     intro: 'Suche nach Filmen, sieh dir Details an und speichere deine Favoriten.',
   },
