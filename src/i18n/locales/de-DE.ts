@@ -8,6 +8,7 @@ const deDE: MessageSchema = {
   nav: {
     search: 'Suche',
     favorites: 'Favoriten',
+    favoritesCount: ', {count} Film | , {count} Filme',
   },
   home: {
     title: 'Filme suchen',
@@ -38,7 +39,11 @@ const deDE: MessageSchema = {
   },
   favorites: {
     title: 'Favoriten',
-    placeholder: 'Deine Lieblingsfilme erscheinen hier.',
+    toggle: 'Favorit: {title}',
+    count: '{count} Lieblingsfilm | {count} Lieblingsfilme',
+    empty: 'Noch keine Favoriten',
+    emptyHint: 'Tippe bei einem Film auf den Stern, um ihn hier zu speichern.',
+    searchMovies: 'Filme suchen',
   },
   notFound: {
     title: 'Seite nicht gefunden',

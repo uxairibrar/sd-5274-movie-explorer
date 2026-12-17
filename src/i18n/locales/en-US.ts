@@ -9,6 +9,7 @@ export default {
   nav: {
     search: 'Search',
     favorites: 'Favorites',
+    favoritesCount: ', {count} movie | , {count} movies',
   },
   home: {
     title: 'Search movies',
@@ -38,7 +39,11 @@ export default {
   },
   favorites: {
     title: 'Favorites',
-    placeholder: 'Your favorite movies will appear here.',
+    toggle: 'Favorite: {title}',
+    count: '{count} favorite movie | {count} favorite movies',
+    empty: 'No favorites yet',
+    emptyHint: 'Tap the star on any movie to keep it here.',
+    searchMovies: 'Search movies',
   },
   notFound: {
     title: 'Page not found',

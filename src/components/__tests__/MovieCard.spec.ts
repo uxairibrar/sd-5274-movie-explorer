@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 
 import router from '@/router'
+import { useFavoritesStore } from '@/stores/favorites'
 import type { MovieSummary } from '@/types/movie'
 import MovieCard from '../MovieCard.vue'
 
@@ -42,10 +43,21 @@ describe('MovieCard', () => {
     expect(wrapper.find('img').attributes('alt')).toBe('Poster of Inception')
   })
 
-  it('links the whole card to the movie details page', () => {
-    const link = mountCard().find('a')
+  it('links the title to the movie details page', () => {
+    const link = mountCard().find('h2 a')
 
     expect(link.attributes('href')).toBe('/movie/inception-2010')
-    expect(link.find('h2').exists()).toBe(true)
+    expect(link.text()).toBe('Inception')
+  })
+
+  it('has a favorite button outside the link, so it never opens the details', async () => {
+    const wrapper = mountCard()
+    const button = wrapper.find('button[aria-pressed]')
+
+    expect(button.exists()).toBe(true)
+    expect(button.element.closest('a')).toBeNull()
+
+    await button.trigger('click')
+    expect(useFavoritesStore().isFavorite('inception-2010')).toBe(true)
   })
 })

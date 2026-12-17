@@ -6,6 +6,7 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
 import EmptyState from '@/components/EmptyState.vue'
+import FavoriteButton from '@/components/FavoriteButton.vue'
 import ErrorState from '@/components/ErrorState.vue'
 import LoadingState from '@/components/LoadingState.vue'
 import { useMovieDetails } from '@/composables/useMovieDetails'
@@ -77,7 +78,10 @@ const posterSrc = computed(() =>
       />
 
       <div class="details__info">
-        <OnyxHeadline is="h1">{{ movie.title }}</OnyxHeadline>
+        <div class="details__heading">
+          <OnyxHeadline is="h1">{{ movie.title }}</OnyxHeadline>
+          <FavoriteButton :movie="movie" />
+        </div>
         <p class="details__year">{{ releaseYear }}</p>
 
         <ul class="details__genres" :aria-label="t('details.genres')">
@@ -141,6 +145,12 @@ const posterSrc = computed(() =>
   display: flex;
   flex-direction: column;
   gap: var(--onyx-density-md);
+}
+
+.details__heading {
+  display: flex;
+  align-items: center;
+  gap: var(--onyx-density-sm);
 }
 
 .details__year {
