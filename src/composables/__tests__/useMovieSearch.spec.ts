@@ -56,16 +56,22 @@ describe('useMovieSearch', () => {
     vi.useRealTimers()
   })
 
-  it('starts idle without sending a request', async () => {
+  it('lists every movie, page 1, when nothing is searched or filtered', async () => {
     const { search } = await setup()
 
-    expect(search.isIdle.value).toBe(true)
-    expect(search.results.value).toEqual([])
-    expect(searchMovies).not.toHaveBeenCalled()
+    expect(searchMovies).toHaveBeenCalledTimes(1)
+    expect(searchMovies).toHaveBeenLastCalledWith(
+      expect.objectContaining({ query: '', page: 1 }),
+      expect.any(AbortSignal),
+    )
+    expect(search.total.value).toBe(50)
+    expect(search.results.value).toHaveLength(8)
   })
 
   it('sends a single request once typing stops and writes the query to the URL', async () => {
     const { search, router } = await setup()
+    // The page starts by listing every movie; only the typing requests are counted below.
+    vi.mocked(searchMovies).mockClear()
 
     for (const text of ['m', 'ma', 'matrix']) {
       search.query.value = text
@@ -130,31 +136,29 @@ describe('useMovieSearch', () => {
     expect(router.currentRoute.value.query).toEqual({ q: 'alien' })
   })
 
-  it('does not search for a whitespace-only query', async () => {
+  it('treats a whitespace-only query as no query', async () => {
     const { search, router } = await setup()
 
     await typeAndWait(search, '   ')
 
-    expect(searchMovies).not.toHaveBeenCalled()
+    expect(searchMovies).toHaveBeenCalledTimes(1)
     expect(router.currentRoute.value.query).toEqual({})
-    expect(search.isIdle.value).toBe(true)
+    expect(search.total.value).toBe(50)
   })
 
-  it('clears the results and removes q from the URL when the query is emptied', async () => {
+  it('lists every movie again and removes q from the URL when the query is emptied', async () => {
     const { search, router } = await setup('/?q=matrix')
 
     await typeAndWait(search, '')
 
     expect(router.currentRoute.value.query).toEqual({})
-    expect(search.isIdle.value).toBe(true)
-    expect(search.results.value).toEqual([])
+    expect(search.total.value).toBe(50)
   })
 
   it('reports no results for a query without matches', async () => {
     const { search } = await setup('/?q=zzzz')
 
     expect(search.hasResults.value).toBe(false)
-    expect(search.isIdle.value).toBe(false)
     expect(search.error.value).toBeNull()
   })
 
@@ -180,12 +184,12 @@ describe('useMovieSearch', () => {
         expect.any(AbortSignal),
       )
       expect(search.page.value).toBe(2)
-      expect(search.range.value).toEqual({ start: 10, end: 18 })
+      expect(search.range.value).toEqual({ start: 9, end: 16 })
     })
 
     it('computes the number of pages', async () => {
       const many = await setup('/?q=a')
-      expect(many.search.pageCount.value).toBe(Math.ceil(many.search.total.value / 9))
+      expect(many.search.pageCount.value).toBe(Math.ceil(many.search.total.value / 8))
       expect(many.search.pageCount.value).toBeGreaterThan(1)
 
       const one = await setup('/?q=alien')
@@ -205,7 +209,7 @@ describe('useMovieSearch', () => {
         expect.objectContaining({ query: 'a', page: 2 }),
         expect.any(AbortSignal),
       )
-      expect(search.range.value.start).toBe(10)
+      expect(search.range.value.start).toBe(9)
     })
 
     it('leaves page 1 out of the URL', async () => {
@@ -306,7 +310,6 @@ describe('useMovieSearch', () => {
 
       await filterAndWait(search, { genres: ['Horror'] })
 
-      expect(search.isIdle.value).toBe(false)
       expect(search.hasResults.value).toBe(true)
       expect(searchMovies).toHaveBeenLastCalledWith(
         expect.objectContaining({ query: '', genres: ['Horror'] }),
@@ -346,7 +349,7 @@ describe('useMovieSearch', () => {
       expect(search.hasFilters.value).toBe(false)
     })
 
-    it('becomes idle again when the title and all filters are cleared', async () => {
+    it('lists every movie again when the title and all filters are cleared', async () => {
       const { search } = await setup('/?genre=Horror')
 
       search.clearFilters()
@@ -354,8 +357,7 @@ describe('useMovieSearch', () => {
       vi.advanceTimersByTime(DEFAULT_DEBOUNCE_MS)
       await flushPromises()
 
-      expect(search.isIdle.value).toBe(true)
-      expect(search.results.value).toEqual([])
+      expect(search.total.value).toBe(50)
     })
   })
 })

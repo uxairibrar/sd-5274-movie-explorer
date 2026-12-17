@@ -9,15 +9,19 @@ const deDE: MessageSchema = {
     label: 'Sprache',
     current: 'Sprache: {language}',
   },
+  sidebar: {
+    label: 'Menü',
+    navigation: 'Hauptnavigation',
+    open: 'Menü öffnen',
+  },
   nav: {
-    search: 'Suche',
+    home: 'Startseite',
     favorites: 'Favoriten',
     favoritesCount: ', {count} Film | , {count} Filme',
   },
   home: {
-    title: 'Filme suchen',
-    intro: 'Suche nach Filmen, sieh dir Details an und speichere deine Favoriten.',
-    idle: 'Gib einen Filmtitel ein oder wähle Filter, um die Suche zu starten.',
+    title: 'Filme',
+    intro: 'Stöbere in der Sammlung, suche nach Titeln und grenze sie mit Filtern ein.',
     noResults: 'Keine Filme gefunden für „{query}“',
     noResultsHint: 'Prüfe die Schreibweise, versuche einen anderen Titel oder ändere die Filter.',
     noFilterResults: 'Keine Filme passen zu diesen Filtern',
@@ -44,10 +48,15 @@ const deDE: MessageSchema = {
     posterAlt: 'Poster von {title}',
   },
   details: {
+    title: 'Filmdetails',
+    intro:
+      'Handlung, Regie und Besetzung des Films. Mit dem Stern fügst du ihn deinen Favoriten hinzu.',
     backToSearch: 'Zurück zur Suche',
     backToResults: 'Zurück zu den Ergebnissen',
     loading: 'Film wird geladen …',
     genres: 'Genres',
+    rating: 'Bewertung',
+    ratingValue: '{rating} / 10',
     director: 'Regie',
     cast: 'Besetzung',
     notFoundTitle: 'Film nicht gefunden',
@@ -56,6 +65,8 @@ const deDE: MessageSchema = {
   },
   favorites: {
     title: 'Favoriten',
+    intro:
+      'Deine Lieblingsfilme, in diesem Browser gespeichert. Wähle einen aus, um die Details zu sehen.',
     toggle: 'Favorit: {title}',
     count: '{count} Lieblingsfilm | {count} Lieblingsfilme',
     empty: 'Noch keine Favoriten',
