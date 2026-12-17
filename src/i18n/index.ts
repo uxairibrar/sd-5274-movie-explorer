@@ -26,8 +26,40 @@ export function detectLocale(languages: readonly string[] = navigator.languages)
   return DEFAULT_LOCALE
 }
 
-/** Creates the app's vue-i18n instance (Composition API mode). */
-export function createAppI18n(locale: AppLocale = detectLocale()) {
+/** localStorage key for the language the user chose with the switcher. */
+export const LOCALE_STORAGE_KEY = 'movie-explorer:locale'
+
+function isSupportedLocale(value: unknown): value is AppLocale {
+  return typeof value === 'string' && (SUPPORTED_LOCALES as readonly string[]).includes(value)
+}
+
+/**
+ * The language the user chose earlier, or `null` if none was saved, the saved value is not a
+ * supported locale, or storage can't be read. Never throws.
+ */
+export function loadSavedLocale(): AppLocale | null {
+  try {
+    const saved = window.localStorage.getItem(LOCALE_STORAGE_KEY)
+    return isSupportedLocale(saved) ? saved : null
+  } catch {
+    return null
+  }
+}
+
+/** Remembers the chosen language for the next visit. Never throws; a failure only logs a warning. */
+export function saveLocale(locale: AppLocale): void {
+  try {
+    window.localStorage.setItem(LOCALE_STORAGE_KEY, locale)
+  } catch (error) {
+    console.warn('The language choice could not be saved; it applies to this visit only.', error)
+  }
+}
+
+/**
+ * Creates the app's vue-i18n instance (Composition API mode). Without an explicit locale it
+ * uses the saved choice, otherwise the browser's preferred language.
+ */
+export function createAppI18n(locale: AppLocale = loadSavedLocale() ?? detectLocale()) {
   return createI18n<[MessageSchema], AppLocale, false>({
     legacy: false,
     locale,

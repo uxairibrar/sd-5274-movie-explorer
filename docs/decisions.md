@@ -118,6 +118,27 @@ Short records of the main design choices: what was decided and why. Each entry l
 
 ---
 
+## D-007: Internationalisation with vue-i18n and a header language switcher
+
+**Status:** Accepted
+**Related:** REQ-031, REQ-034
+
+**Context:** The brief lists internationalisation as a booster (REQ-031): the UI in English and German, switchable by the user. It needs a translation library (a new dependency) and a way to choose the language.
+
+**Options:**
+- **Library:** vue-i18n, or a small hand-written dictionary with a `t()` helper.
+- **Switcher:** onyx's `OnyxLanguageMenuItem` (built for its user menu: a menu item that opens a selection dialog), a select field, a single toggle button, or a dropdown menu in the nav bar.
+
+**Decision:**
+- Use **vue-i18n** (Composition API mode) with `en-US` and `de-DE` locale files; the English file defines the message schema and the German file is type-checked against it.
+- Share one locale between vue-i18n and sit-onyx (`createOnyx({ i18n: { locale } })`), so onyx's built-in texts switch too; `<html lang>` follows the locale.
+- Start with the saved choice, otherwise the browser's preferred language (`detectLocale`), otherwise English.
+- Add a **dropdown in the nav bar's context area** (`OnyxFlyoutMenu` with `OnyxMenuItem`s): the button shows the current language, the menu lists every language in its own name ("English", "Deutsch", each with a matching `lang` attribute) and checks the current one. The choice is saved in `localStorage` (`movie-explorer:locale`), failure-safe like favorites.
+
+**Why:** vue-i18n is the standard Vue solution: pluralisation, interpolation, typed message keys and the integration point sit-onyx expects; a hand-written dictionary would re-implement these. A dropdown shows which language is active and which are available, and scales to more languages without a redesign; a toggle only hints at the other language. `OnyxFlyoutMenu` is onyx's own nav bar menu, so keyboard handling and styling come built in; `OnyxLanguageMenuItem` assumes a user menu the app doesn't have and adds a dialog step. Language names in their own language are the usual pattern, so a user who doesn't read the current language still finds theirs.
+
+---
+
 <!-- Template
 
 ## D-00X: Title

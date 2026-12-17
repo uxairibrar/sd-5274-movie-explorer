@@ -23,7 +23,7 @@ Movie Explorer: a Vue 3 + TypeScript app to search movies, view details and mana
 
 Vue 3 (Composition API, `<script setup lang="ts">`), TypeScript (strict), Vue Router, Pinia, Vite, sit-onyx + @sit-onyx/icons, Axios + axios-mock-adapter, Vitest + @vue/test-utils, ESLint + Prettier.
 
-Design decisions are recorded in `docs/decisions.md` (D-001 to D-006) and the build order in `docs/implementation-plan.md`.
+Design decisions are recorded in `docs/decisions.md` (D-001 to D-007) and the build order in `docs/implementation-plan.md`.
 
 ## Commands
 
