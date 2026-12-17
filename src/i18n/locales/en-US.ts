@@ -27,8 +27,14 @@ export default {
     posterAlt: 'Poster of {title}',
   },
   details: {
-    title: 'Movie details',
-    placeholder: 'Details for "{id}" are coming soon.',
+    backToSearch: 'Back to search',
+    backToResults: 'Back to results',
+    loading: 'Loading movie…',
+    genres: 'Genres',
+    director: 'Director',
+    cast: 'Cast',
+    notFoundTitle: 'Movie not found',
+    notFoundHint: 'There is no movie with this ID. The link may be wrong or out of date.',
   },
   favorites: {
     title: 'Favorites',
