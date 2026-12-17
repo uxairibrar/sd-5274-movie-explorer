@@ -106,15 +106,16 @@ Short records of the main design choices: what was decided and why. Each entry l
 **Options:**
 - **API signature:** more positional arguments (`searchMovies(query, page, signal, filters)`), or one params object.
 - **Genre list:** hard-coded in the UI, derived from the mock data in the UI, or served by the API.
-- **Empty search box:** always idle, or idle only when no filter is set either.
+- **Empty search box:** always idle, idle only when no filter is set either, or list every movie.
 
 **Decision:**
 - `searchMovies({ query, page, genres, yearFrom, yearTo, minRating }, signal)` takes one params object; unset filters are not sent.
 - A new `GET /genres` endpoint serves the dataset's genre list (`MOVIE_GENRES`), sorted, loaded by `useGenres`.
-- Filters work on their own: with no title but at least one filter, the search runs (an empty query matches every title). Only no title and no filters is idle.
+- Filters work on their own: with no title but at least one filter, the search runs (an empty query matches every title).
+- No title and no filters lists every movie (changed with D-008; it was an idle prompt before).
 - Filters are kept in the URL next to `q` (`genre` repeated, `yearFrom`, `yearTo`, `minRating`) and, like typing, are debounced and written with `router.replace`; a change resets the page to 1.
 
-**Why:** A params object scales to more filters without argument-order mistakes and matches how a real search API is called. The UI may not import mock data (`.claude/rules/api.md`), and a hard-coded list would drift from the data; an endpoint keeps one source of truth. Browsing by filters alone ("horror from the 1980s") is a natural use of filters. Keeping filters in the URL extends D-005, so shared links and reloads restore them too.
+**Why:** A params object scales to more filters without argument-order mistakes and matches how a real search API is called. The UI may not import mock data (`.claude/rules/api.md`), and a hard-coded list would drift from the data; an endpoint keeps one source of truth. Browsing by filters alone ("horror from the 1980s") is a natural use of filters, and listing every movie by default gives the home page content from the first visit. Keeping filters in the URL extends D-005, so shared links and reloads restore them too.
 
 ---
 
@@ -133,9 +134,35 @@ Short records of the main design choices: what was decided and why. Each entry l
 - Use **vue-i18n** (Composition API mode) with `en-US` and `de-DE` locale files; the English file defines the message schema and the German file is type-checked against it.
 - Share one locale between vue-i18n and sit-onyx (`createOnyx({ i18n: { locale } })`), so onyx's built-in texts switch too; `<html lang>` follows the locale.
 - Start with the saved choice, otherwise the browser's preferred language (`detectLocale`), otherwise English.
-- Add a **dropdown in the nav bar's context area** (`OnyxFlyoutMenu` with `OnyxMenuItem`s): the button shows the current language, the menu lists every language in its own name ("English", "Deutsch", each with a matching `lang` attribute) and checks the current one. The choice is saved in `localStorage` (`movie-explorer:locale`), failure-safe like favorites.
+- Add a **dropdown in the nav bar's context area** (`OnyxFlyoutMenu` with `OnyxMenuItem`s): the button shows the current language name (no icon), the menu lists every language in its own name ("English", "Deutsch", each with a matching `lang` attribute) and checks the current one. The choice is saved in `localStorage` (`movie-explorer:locale`), failure-safe like favorites.
 
 **Why:** vue-i18n is the standard Vue solution: pluralisation, interpolation, typed message keys and the integration point sit-onyx expects; a hand-written dictionary would re-implement these. A dropdown shows which language is active and which are available, and scales to more languages without a redesign; a toggle only hints at the other language. `OnyxFlyoutMenu` is onyx's own nav bar menu, so keyboard handling and styling come built in; `OnyxLanguageMenuItem` assumes a user menu the app doesn't have and adds a dialog step. Language names in their own language are the usual pattern, so a user who doesn't read the current language still finds theirs.
+
+---
+
+## D-008: Sidebar layout for navigation, search and filters
+
+**Status:** Accepted
+**Related:** REQ-004, REQ-008, REQ-015, REQ-028, REQ-029, REQ-034
+
+**Context:** The header held the page links, and the search page put the search bar and filters above the results, with an idle prompt until something was searched. Issue #37 asked for a layout that keeps the header clean and the search tools next to the results.
+
+**Options:**
+- **Navigation:** in the header (onyx nav items), or in a sidebar.
+- **Search tools:** above the results, or in the sidebar.
+- **Filters in the sidebar:** always expanded, or one collapsible group.
+- **Narrow screens:** everything behind a drawer, or the search field kept on the page.
+- **Getting the page's search tools into the app-level sidebar:** teleport them from the page, a shared store for search state, or named router views.
+
+**Decision:**
+- A left sidebar (`AppSidebar`, `OnyxSidebar`) holds the navigation (Home, Favorites with count badge, `aria-current` on the active page) and, on the search page, the search field and the filters as one collapsible group.
+- The header keeps the app name (onyx's single home link) and the language dropdown.
+- The search page lists every movie when nothing is searched, 8 per page in a grid of 1 to 4 columns by screen size (onyx breakpoints).
+- A title bar (`PageTitleBar`) under the header shows the page title from the route's `meta.titleKey` as the page's only `<h1>`, with a short description below on each page.
+- Below onyx's `md` breakpoint the sidebar becomes a drawer, opened by a menu button in the header; the search field stays on the page, only navigation and filters are in the drawer. The drawer closes when the page changes, not when filters change the query.
+- `HomeView` teleports its search field and filters into the sidebar's search area (`useSidebar().searchTarget`); without the app layout (in tests) they render on the page.
+
+**Why:** A sidebar gives the search tools room and keeps them visible while browsing pages, and the header stays uncluttered. Teleporting keeps the search state, URL handling and tests of `useMovieSearch` unchanged; a store would break "Pinia only for favorites" (D-003), and named views would need two components to share one search state. Keeping the search field on the page on phones saves opening the drawer for the most common action. onyx closes its drawer on every route change, so query-only changes are ignored to keep it open while filtering. Listing every movie by default fills the page from the first visit; the brief does not ask for an empty start (REQ-008 updated).
 
 ---
 

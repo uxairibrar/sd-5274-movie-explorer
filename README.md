@@ -2,18 +2,20 @@
 
 A Vue 3 + TypeScript application to search for movies, view their details and keep a list of favorites. Movie data comes from a simulated (mock) API.
 
-> **Status:** application foundation in progress. The app runs with a placeholder page; features follow the [roadmap](docs/roadmap.md).
+> **Status:** all features and boosters are built; the quality audit and final documentation are in progress (see the [roadmap](docs/roadmap.md)).
 
-## Features (planned)
+## Features
 
-- Search movies by title, with a debounced search and paginated results (9 per page)
+- All movies listed from the start, 8 per page in a responsive grid (1 to 4 columns)
+- Search movies by title, with a debounced search
 - Filters for genre, release year range and minimum rating, also usable without a title
 - Search, filters and page kept in the URL, so reload, back/forward and shared links restore them
-- Movie details page: plot, cast, director, release year and genres
+- Sidebar with navigation, search and filters; a drawer on narrow screens
+- Movie details page: plot, cast, director, release year, genres and rating
 - Favorites list, managed with Pinia, persisted in `localStorage` and kept in sync across open tabs
 - Loading and error states, plus handling for invalid routes
 - Lazy-loaded routes
-- English and German UI with a language dropdown in the header; the choice is remembered
+- English and German UI, including genre names, with a language dropdown in the header; the choice is remembered
 
 The full list is in [docs/requirements.md](docs/requirements.md).
 
