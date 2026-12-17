@@ -18,6 +18,7 @@ export default {
     noResults: 'No movies found for "{query}"',
     noResultsHint: 'Check the spelling or try a different title.',
     resultCount: '{count} movie found | {count} movies found',
+    resultRange: 'Showing {start}–{end} of {total} movies',
   },
   search: {
     label: 'Search by title',

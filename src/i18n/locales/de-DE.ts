@@ -17,6 +17,7 @@ const deDE: MessageSchema = {
     noResults: 'Keine Filme gefunden für „{query}“',
     noResultsHint: 'Prüfe die Schreibweise oder versuche einen anderen Titel.',
     resultCount: '{count} Film gefunden | {count} Filme gefunden',
+    resultRange: '{start}–{end} von {total} Filmen',
   },
   search: {
     label: 'Nach Titel suchen',

@@ -57,6 +57,31 @@ describe('searchMovies', () => {
     expect(result.total).toBe(0)
   })
 
+  it('splits many matches into pages of MOCK_PAGE_SIZE', async () => {
+    const all = movies.filter((movie) => movie.title.toLowerCase().includes('a'))
+    const lastPage = Math.ceil(all.length / MOCK_PAGE_SIZE)
+
+    const first = await searchMovies('a', 1)
+    expect(first.items).toHaveLength(MOCK_PAGE_SIZE)
+    expect(first).toMatchObject({ total: all.length, page: 1, pageSize: MOCK_PAGE_SIZE })
+
+    const last = await searchMovies('a', lastPage)
+    expect(last.items).toHaveLength(all.length - (lastPage - 1) * MOCK_PAGE_SIZE)
+    expect(last.page).toBe(lastPage)
+  })
+
+  it('returns different movies on different pages, together covering every match', async () => {
+    const all = movies.filter((movie) => movie.title.toLowerCase().includes('a'))
+    const pages = Math.ceil(all.length / MOCK_PAGE_SIZE)
+
+    const ids: string[] = []
+    for (let page = 1; page <= pages; page++) {
+      ids.push(...(await searchMovies('a', page)).items.map((movie) => movie.id))
+    }
+
+    expect(new Set(ids).size).toBe(all.length)
+  })
+
   it('returns an empty page beyond the last page', async () => {
     const result = await searchMovies('the', 99)
     expect(result.items).toEqual([])
