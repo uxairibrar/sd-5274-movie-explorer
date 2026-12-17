@@ -10,7 +10,7 @@ A Vue 3 + TypeScript application to search for movies, view their details and ke
 - Filters for genre, release year range and minimum rating, also usable without a title
 - Search, filters and page kept in the URL, so reload, back/forward and shared links restore them
 - Movie details page: plot, cast, director, release year and genres
-- Favorites list, managed with Pinia and persisted in `localStorage`
+- Favorites list, managed with Pinia, persisted in `localStorage` and kept in sync across open tabs
 - Loading and error states, plus handling for invalid routes
 - Lazy-loaded routes
 

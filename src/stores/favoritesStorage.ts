@@ -17,30 +17,21 @@ function getStorage(): Storage | undefined {
 }
 
 /**
- * Reads the saved favorites. Never throws: unreadable storage, invalid JSON or a wrong shape
- * give an empty list (with a warning). Invalid or duplicate entries are dropped individually,
- * so one broken entry doesn't lose the others.
+ * Turns stored text into favorites. Returns `null` when the text is not a JSON list at all.
+ * Inside a list, invalid or duplicate entries are dropped individually, so one broken entry
+ * doesn't lose the others, and only the summary fields are kept.
  */
-export function loadFavorites(): MovieSummary[] {
-  let raw: string | null
-  try {
-    raw = getStorage()?.getItem(FAVORITES_STORAGE_KEY) ?? null
-  } catch (error) {
-    console.warn('Favorites could not be read from localStorage; starting empty.', error)
-    return []
-  }
-  if (raw === null) return []
-
+function parseFavorites(raw: string): MovieSummary[] | null {
   let parsed: unknown
   try {
     parsed = JSON.parse(raw)
   } catch {
     console.warn('Saved favorites are not valid JSON and were discarded.')
-    return []
+    return null
   }
   if (!Array.isArray(parsed)) {
     console.warn('Saved favorites have an unexpected format and were discarded.')
-    return []
+    return null
   }
 
   const seen = new Set<string>()
@@ -54,6 +45,48 @@ export function loadFavorites(): MovieSummary[] {
     console.warn('Some saved favorites were invalid or duplicated and were discarded.')
   }
   return favorites
+}
+
+/**
+ * Reads the saved favorites. Never throws: unreadable storage, invalid JSON or a wrong shape
+ * give an empty list (with a warning).
+ */
+export function loadFavorites(): MovieSummary[] {
+  let raw: string | null
+  try {
+    raw = getStorage()?.getItem(FAVORITES_STORAGE_KEY) ?? null
+  } catch (error) {
+    console.warn('Favorites could not be read from localStorage; starting empty.', error)
+    return []
+  }
+  return raw === null ? [] : (parseFavorites(raw) ?? [])
+}
+
+/**
+ * Calls `onChange` whenever another browser tab changes the saved favorites (REQ-033).
+ * The browser fires the `storage` event only in *other* tabs, never in the tab that wrote.
+ * The new data is validated like on load; data that is not a list at all is ignored, and
+ * storage cleared in another tab counts as an empty list.
+ * @returns A function that stops listening.
+ */
+export function onFavoritesChangedElsewhere(
+  onChange: (favorites: MovieSummary[]) => void,
+): () => void {
+  function handleStorage(event: StorageEvent): void {
+    // `key` is null when another tab cleared the whole storage.
+    if (event.key !== null && event.key !== FAVORITES_STORAGE_KEY) return
+    if (event.storageArea !== null && event.storageArea !== getStorage()) return
+
+    if (event.key === null || event.newValue === null) {
+      onChange([])
+      return
+    }
+    const favorites = parseFavorites(event.newValue)
+    if (favorites) onChange(favorites)
+  }
+
+  window.addEventListener('storage', handleStorage)
+  return () => window.removeEventListener('storage', handleStorage)
 }
 
 /**
