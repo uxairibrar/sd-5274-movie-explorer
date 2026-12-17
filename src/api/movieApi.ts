@@ -1,5 +1,5 @@
 import { isMovieSummary } from '@/types/movie'
-import type { MovieDetails, MovieSummary, Paginated } from '@/types/movie'
+import type { MovieDetails, MovieSearchParams, MovieSummary, Paginated } from '@/types/movie'
 import { apiClient } from './client'
 import { AppError, isCancelledRequest, toAppError } from './errors'
 
@@ -41,20 +41,45 @@ function rethrow(error: unknown): never {
 }
 
 /**
- * Searches movies by title (case-insensitive).
- * @param query - Text to look for in the title.
- * @param page - 1-based page number.
+ * Searches movies by title (case-insensitive), optionally narrowed by filters.
+ * An empty query with filters lists every movie matching the filters.
+ * @param params - Title text, 1-based page (default 1) and optional genre, year and rating filters.
  * @param signal - Aborts the request; an aborted request rejects with a cancellation, not an `AppError`.
  * @throws {AppError} `network`, `server` (also for an unexpected response shape).
  */
 export async function searchMovies(
-  query: string,
-  page = 1,
+  { query, page = 1, genres, yearFrom, yearTo, minRating }: MovieSearchParams,
   signal?: AbortSignal,
 ): Promise<Paginated<MovieSummary>> {
   try {
-    const { data } = await apiClient.get<unknown>('/movies', { params: { query, page }, signal })
+    const { data } = await apiClient.get<unknown>('/movies', {
+      // Unset filters are left out of the request (Axios drops `undefined` values).
+      params: {
+        query,
+        page,
+        genres: genres?.length ? genres : undefined,
+        yearFrom: yearFrom ?? undefined,
+        yearTo: yearTo ?? undefined,
+        minRating: minRating ?? undefined,
+      },
+      signal,
+    })
     if (!isMovieSummaryPage(data)) throw new AppError('server')
+    return data
+  } catch (error) {
+    rethrow(error)
+  }
+}
+
+/**
+ * Lists every genre that movies can have, sorted alphabetically (for the genre filter).
+ * @param signal - Aborts the request; an aborted request rejects with a cancellation, not an `AppError`.
+ * @throws {AppError} `network`, `server` (also for an unexpected response shape).
+ */
+export async function getGenres(signal?: AbortSignal): Promise<string[]> {
+  try {
+    const { data } = await apiClient.get<unknown>('/genres', { signal })
+    if (!isStringArray(data)) throw new AppError('server')
     return data
   } catch (error) {
     rethrow(error)

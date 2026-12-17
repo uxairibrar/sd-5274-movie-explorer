@@ -43,6 +43,7 @@ Details and reasoning in [decisions.md](./decisions.md).
 | D-003 Favorites stored as movie summaries | Accepted | Phase 8 |
 | D-004 Paginated response envelope from the start | Accepted | Phase 3, Phase 12 |
 | D-005 Search state in the URL is core scope | Accepted | Phase 6 |
+| D-006 Search filters: API shape and behaviour | Accepted | Phase 12 (#16) |
 
 Tooling values: search debounce **400 ms**, Prettier line width **100**.
 
@@ -288,7 +289,7 @@ In order of value for the effort:
 | Order | Issue | Booster | Requirement | Notes |
 |---|---|---|---|---|
 | 1 | #15 | Pagination | 028 | The API already returns `Paginated<T>` (D-004): set a real page size in the mock, add Previous/Next controls and add `page` to the URL next to `q` (D-005) |
-| 2 | #16 | Filters | 029 | Genre (checkboxes), year range, minimum rating; applied in the mock API and kept in the URL |
+| 2 | #16 | Filters | 029 | Genre (checkboxes), year range, minimum rating; applied in the mock API and kept in the URL; genres from `GET /genres`; filters also work without a title (D-006) |
 | 3 | #17 | Internationalisation | 031 | vue-i18n with `en` and `de`; move all UI strings into locale files |
 | 4 | #18 | Cross-tab sync | 033 | `storage` event listener in the favorites store |
 

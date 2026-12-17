@@ -45,3 +45,38 @@ export function isMovieSummary(value: unknown): value is MovieSummary {
 export function toMovieSummary({ id, title, releaseDate, posterUrl }: MovieSummary): MovieSummary {
   return { id, title, releaseDate, posterUrl }
 }
+
+/** Advanced search filters (#16). `null` or an empty list means "no restriction". */
+export interface MovieFilters {
+  /** Movies with at least one of these genres. */
+  genres: string[]
+  /** Earliest release year, inclusive. */
+  yearFrom: number | null
+  /** Latest release year, inclusive. */
+  yearTo: number | null
+  /** Minimum rating (0–10), inclusive. */
+  minRating: number | null
+}
+
+/** Filters that restrict nothing. */
+export const NO_FILTERS: Readonly<MovieFilters> = Object.freeze({
+  genres: [],
+  yearFrom: null,
+  yearTo: null,
+  minRating: null,
+})
+
+/** Number of active filter groups (genres, year range, rating), e.g. for a badge. */
+export function countActiveFilters(filters: MovieFilters): number {
+  return (
+    (filters.genres.length > 0 ? 1 : 0) +
+    (filters.yearFrom !== null || filters.yearTo !== null ? 1 : 0) +
+    (filters.minRating !== null ? 1 : 0)
+  )
+}
+
+/** Parameters of a movie search: title text, 1-based page and optional filters. */
+export interface MovieSearchParams extends Partial<MovieFilters> {
+  query: string
+  page?: number
+}

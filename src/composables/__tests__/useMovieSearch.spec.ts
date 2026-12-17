@@ -4,6 +4,8 @@ import { defineComponent, nextTick } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
 import { searchMovies } from '@/api/movieApi'
+import { NO_FILTERS } from '@/types/movie'
+import type { MovieFilters } from '@/types/movie'
 import { DEFAULT_DEBOUNCE_MS } from '../useDebounce'
 import { useMovieSearch } from '../useMovieSearch'
 
@@ -76,7 +78,10 @@ describe('useMovieSearch', () => {
     await flushPromises()
 
     expect(searchMovies).toHaveBeenCalledTimes(1)
-    expect(searchMovies).toHaveBeenCalledWith('matrix', 1, expect.any(AbortSignal))
+    expect(searchMovies).toHaveBeenCalledWith(
+      expect.objectContaining({ query: 'matrix', page: 1 }),
+      expect.any(AbortSignal),
+    )
     expect(router.currentRoute.value.query).toEqual({ q: 'matrix' })
     expect(search.results.value.map((movie) => movie.title)).toContain('The Matrix')
     expect(search.hasResults.value).toBe(true)
@@ -118,7 +123,10 @@ describe('useMovieSearch', () => {
 
     await typeAndWait(search, '  alien  ')
 
-    expect(searchMovies).toHaveBeenCalledWith('alien', 1, expect.any(AbortSignal))
+    expect(searchMovies).toHaveBeenCalledWith(
+      expect.objectContaining({ query: 'alien', page: 1 }),
+      expect.any(AbortSignal),
+    )
     expect(router.currentRoute.value.query).toEqual({ q: 'alien' })
   })
 
@@ -157,14 +165,20 @@ describe('useMovieSearch', () => {
 
     await search.retry()
     expect(searchMovies).toHaveBeenCalledTimes(2)
-    expect(searchMovies).toHaveBeenLastCalledWith('error', 1, expect.any(AbortSignal))
+    expect(searchMovies).toHaveBeenLastCalledWith(
+      expect.objectContaining({ query: 'error', page: 1 }),
+      expect.any(AbortSignal),
+    )
   })
 
   describe('pagination', () => {
     it('reads the page from the URL and reports the visible range', async () => {
       const { search } = await setup('/?q=a&page=2')
 
-      expect(searchMovies).toHaveBeenCalledWith('a', 2, expect.any(AbortSignal))
+      expect(searchMovies).toHaveBeenCalledWith(
+        expect.objectContaining({ query: 'a', page: 2 }),
+        expect.any(AbortSignal),
+      )
       expect(search.page.value).toBe(2)
       expect(search.range.value).toEqual({ start: 10, end: 18 })
     })
@@ -187,7 +201,10 @@ describe('useMovieSearch', () => {
 
       expect(push).toHaveBeenCalled()
       expect(router.currentRoute.value.query).toEqual({ q: 'a', page: '2' })
-      expect(searchMovies).toHaveBeenLastCalledWith('a', 2, expect.any(AbortSignal))
+      expect(searchMovies).toHaveBeenLastCalledWith(
+        expect.objectContaining({ query: 'a', page: 2 }),
+        expect.any(AbortSignal),
+      )
       expect(search.range.value.start).toBe(10)
     })
 
@@ -206,7 +223,10 @@ describe('useMovieSearch', () => {
       await typeAndWait(search, 'the')
 
       expect(router.currentRoute.value.query).toEqual({ q: 'the' })
-      expect(searchMovies).toHaveBeenLastCalledWith('the', 1, expect.any(AbortSignal))
+      expect(searchMovies).toHaveBeenLastCalledWith(
+        expect.objectContaining({ query: 'the', page: 1 }),
+        expect.any(AbortSignal),
+      )
     })
 
     it('treats an invalid page as page 1 and removes it from the URL', async () => {
@@ -223,6 +243,119 @@ describe('useMovieSearch', () => {
       const lastPage = String(search.pageCount.value)
       expect(router.currentRoute.value.query).toEqual({ q: 'a', page: lastPage })
       expect(search.hasResults.value).toBe(true)
+    })
+  })
+
+  describe('filters', () => {
+    /** Changes the filter controls and waits for the debounce, the URL update and the response. */
+    async function filterAndWait(
+      search: ReturnType<typeof useMovieSearch>,
+      changes: Partial<MovieFilters>,
+    ) {
+      search.filters.value = { ...search.filters.value, ...changes }
+      await nextTick()
+      vi.advanceTimersByTime(DEFAULT_DEBOUNCE_MS)
+      await flushPromises()
+    }
+
+    it('starts without filters', async () => {
+      const { search } = await setup()
+
+      expect(search.filters.value).toEqual(NO_FILTERS)
+      expect(search.hasFilters.value).toBe(false)
+    })
+
+    it('reads the filters from the URL and searches with them', async () => {
+      const { search } = await setup(
+        '/?q=a&genre=Horror&genre=Action&yearFrom=1980&yearTo=1999&minRating=8.5',
+      )
+
+      expect(search.filters.value).toEqual({
+        genres: ['Action', 'Horror'],
+        yearFrom: 1980,
+        yearTo: 1999,
+        minRating: 8.5,
+      })
+      expect(searchMovies).toHaveBeenCalledWith(
+        {
+          query: 'a',
+          page: 1,
+          genres: ['Action', 'Horror'],
+          yearFrom: 1980,
+          yearTo: 1999,
+          minRating: 8.5,
+        },
+        expect.any(AbortSignal),
+      )
+    })
+
+    it('writes changed filters to the URL once changes pause and searches with them', async () => {
+      const { search, router } = await setup('/?q=a')
+
+      await filterAndWait(search, { genres: ['Horror'], minRating: 8 })
+
+      expect(router.currentRoute.value.query).toEqual({ q: 'a', genre: ['Horror'], minRating: '8' })
+      expect(searchMovies).toHaveBeenLastCalledWith(
+        expect.objectContaining({ query: 'a', genres: ['Horror'], minRating: 8 }),
+        expect.any(AbortSignal),
+      )
+    })
+
+    it('searches with filters alone, without a title', async () => {
+      const { search } = await setup()
+
+      await filterAndWait(search, { genres: ['Horror'] })
+
+      expect(search.isIdle.value).toBe(false)
+      expect(search.hasResults.value).toBe(true)
+      expect(searchMovies).toHaveBeenLastCalledWith(
+        expect.objectContaining({ query: '', genres: ['Horror'] }),
+        expect.any(AbortSignal),
+      )
+    })
+
+    it('goes back to page 1 when a filter changes', async () => {
+      const { search, router } = await setup('/?q=a&page=2')
+
+      await filterAndWait(search, { yearFrom: 1990 })
+
+      expect(router.currentRoute.value.query).toEqual({ q: 'a', yearFrom: '1990' })
+    })
+
+    it('swaps a reversed year range', async () => {
+      const { search } = await setup('/?yearFrom=2000&yearTo=1980')
+
+      expect(search.filters.value).toMatchObject({ yearFrom: 1980, yearTo: 2000 })
+    })
+
+    it('ignores invalid filter values in the URL', async () => {
+      const { search } = await setup('/?q=a&yearFrom=abc&minRating=')
+
+      expect(search.hasFilters.value).toBe(false)
+    })
+
+    it('clears every filter but keeps the title search', async () => {
+      const { search, router } = await setup('/?q=a&genre=Horror&minRating=8')
+
+      search.clearFilters()
+      await nextTick()
+      vi.advanceTimersByTime(DEFAULT_DEBOUNCE_MS)
+      await flushPromises()
+
+      expect(router.currentRoute.value.query).toEqual({ q: 'a' })
+      expect(search.hasFilters.value).toBe(false)
+    })
+
+    it('becomes idle again when the title and all filters are cleared', async () => {
+      const { search } = await setup('/?genre=Horror')
+
+      search.clearFilters()
+      await nextTick()
+      vi.advanceTimersByTime(DEFAULT_DEBOUNCE_MS)
+      await flushPromises()
+
+      expect(search.isIdle.value).toBe(true)
+      expect(search.results.value).toEqual([])
     })
   })
 })
