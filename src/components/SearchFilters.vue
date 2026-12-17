@@ -12,6 +12,7 @@ import {
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import { useGenreLabel } from '@/composables/useGenreLabel'
 import { countActiveFilters, NO_FILTERS } from '@/types/movie'
 import type { MovieFilters } from '@/types/movie'
 
@@ -38,7 +39,13 @@ const activeCount = computed(() => countActiveFilters(filters.value))
 /** Open the panel straight away when the page loads with filters (e.g. from a shared link). */
 const openItems = ref<string[]>(activeCount.value > 0 ? ['filters'] : [])
 
-const genreOptions = computed(() => props.genres.map((genre) => ({ value: genre, label: genre })))
+const genreLabel = useGenreLabel()
+/** Values stay English (API and URL); labels are translated and sorted in the active language. */
+const genreOptions = computed(() =>
+  props.genres
+    .map((genre) => ({ value: genre, label: genreLabel(genre) }))
+    .sort((a, b) => a.label.localeCompare(b.label, locale.value)),
+)
 const ratingOptions = computed(() => [
   { value: 0, label: t('filters.anyRating') },
   ...RATING_STEPS.map((rating) => ({

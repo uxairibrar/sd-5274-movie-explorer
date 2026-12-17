@@ -9,6 +9,7 @@ import EmptyState from '@/components/EmptyState.vue'
 import FavoriteButton from '@/components/FavoriteButton.vue'
 import ErrorState from '@/components/ErrorState.vue'
 import LoadingState from '@/components/LoadingState.vue'
+import { useGenreLabel } from '@/composables/useGenreLabel'
 import { useMovieDetails } from '@/composables/useMovieDetails'
 
 const FALLBACK_POSTER_URL = '/posters/fallback.svg'
@@ -17,6 +18,7 @@ const FALLBACK_POSTER_URL = '/posters/fallback.svg'
 const props = defineProps<{ id: string }>()
 
 const { t, locale } = useI18n()
+const genreLabel = useGenreLabel()
 const route = useRoute()
 const router = useRouter()
 const { movie, loading, error, retry, isNotFound, releaseYear } = useMovieDetails(() => props.id)
@@ -95,7 +97,7 @@ const posterSrc = computed(() =>
 
         <ul class="details__genres" :aria-label="t('details.genres')">
           <li v-for="genre in movie.genres" :key="genre">
-            <OnyxTag :label="genre" />
+            <OnyxTag :label="genreLabel(genre)" />
           </li>
         </ul>
 
