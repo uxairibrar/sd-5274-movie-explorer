@@ -9,12 +9,15 @@ import ErrorState from '@/components/ErrorState.vue'
 import LoadingState from '@/components/LoadingState.vue'
 import MovieGrid from '@/components/MovieGrid.vue'
 import SearchBar from '@/components/SearchBar.vue'
+import SearchFilters from '@/components/SearchFilters.vue'
+import { useGenres } from '@/composables/useGenres'
 import { useMovieSearch } from '@/composables/useMovieSearch'
 
 const { t } = useI18n()
 const {
   query,
   searchedQuery,
+  filters,
   page,
   pageCount,
   setPage,
@@ -27,6 +30,7 @@ const {
   hasResults,
   isIdle,
 } = useMovieSearch()
+const { genres } = useGenres()
 
 // After changing page, bring the top of the results back into view.
 const searchSection = useTemplateRef<HTMLElement>('searchSection')
@@ -39,13 +43,16 @@ watch(page, () => searchSection.value?.scrollIntoView?.({ behavior: 'smooth', bl
     <p>{{ t('home.intro') }}</p>
 
     <SearchBar v-model="query" />
+    <SearchFilters v-model="filters" :genres="genres" />
 
     <EmptyState v-if="isIdle" :message="t('home.idle')" :icon="iconSearch" />
     <LoadingState v-else-if="loading" :label="t('search.loading')" />
     <ErrorState v-else-if="error" :error="error" @retry="retry" />
     <EmptyState
       v-else-if="!hasResults"
-      :message="t('home.noResults', { query: searchedQuery })"
+      :message="
+        searchedQuery ? t('home.noResults', { query: searchedQuery }) : t('home.noFilterResults')
+      "
       :description="t('home.noResultsHint')"
       :icon="iconSearchX"
     />

@@ -47,8 +47,8 @@ In this order if time allows. Each booster updates the README, traceability and 
 
 | Issue | Phase | Work item | Requirements | Status |
 |---|---|---|---|---|
-| #15 | 12 | Pagination of search results (API envelope ready, D-004) | REQ-028 | 🟡 |
-| #16 | 12 | Advanced search filters | REQ-029 | ⏳ |
+| #15 | 12 | Pagination of search results (API envelope ready, D-004) | REQ-028 | ✅ |
+| #16 | 12 | Advanced search filters | REQ-029 | 🟡 |
 | #17 | 12 | Internationalisation with vue-i18n | REQ-031 | ⏳ |
 | #18 | 12 | Cross-tab favorites sync | REQ-033 | ⏳ |
 

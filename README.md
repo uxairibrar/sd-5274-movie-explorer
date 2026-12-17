@@ -7,7 +7,8 @@ A Vue 3 + TypeScript application to search for movies, view their details and ke
 ## Features (planned)
 
 - Search movies by title, with a debounced search and paginated results (9 per page)
-- Search and page kept in the URL, so reload, back/forward and shared links restore them
+- Filters for genre, release year range and minimum rating, also usable without a title
+- Search, filters and page kept in the URL, so reload, back/forward and shared links restore them
 - Movie details page: plot, cast, director, release year and genres
 - Favorites list, managed with Pinia and persisted in `localStorage`
 - Loading and error states, plus handling for invalid routes

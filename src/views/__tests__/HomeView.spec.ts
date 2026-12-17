@@ -79,3 +79,19 @@ describe('HomeView pagination', () => {
     expect(button(wrapper, 'next page').exists()).toBe(false)
   })
 })
+
+describe('HomeView filters', () => {
+  it('shows the filter panel, open, with results narrowed by filters from the URL', async () => {
+    const { wrapper } = await mountAt('/?q=alien&genre=Horror&yearTo=1980')
+
+    expect(wrapper.find('details').attributes('open')).toBeDefined()
+    expect(titles(wrapper)).toEqual(['Alien'])
+  })
+
+  it('searches with filters alone and explains when nothing matches them', async () => {
+    const { wrapper } = await mountAt('/?minRating=9.9')
+
+    expect(wrapper.text()).toContain('No movies match these filters')
+    expect(wrapper.text()).not.toContain('Type a movie title')
+  })
+})
