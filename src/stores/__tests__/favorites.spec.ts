@@ -118,8 +118,10 @@ describe('favorites store', () => {
   })
 
   it('restores saved favorites when it is created, e.g. after a reload', async () => {
-    useFavoritesStore().addFavorite(inception)
+    const before = useFavoritesStore()
+    before.addFavorite(inception)
     await nextTick()
+    before.$dispose()
 
     setActivePinia(createPinia())
     const reloaded = useFavoritesStore()
@@ -157,5 +159,94 @@ describe('favorites store', () => {
     expect(store.favorites).toEqual([inception])
     expect(store.isFavorite('inception-2010')).toBe(true)
     expect(console.warn).toHaveBeenCalled()
+  })
+
+  describe('sync across tabs', () => {
+    /** Simulates another tab writing `newValue` (the browser fires this event only in other tabs). */
+    function otherTabWrites(newValue: string | null, key: string | null = FAVORITES_STORAGE_KEY) {
+      window.dispatchEvent(
+        new StorageEvent('storage', { key, newValue, storageArea: localStorage }),
+      )
+    }
+
+    it('applies favorites changed in another tab', () => {
+      const store = useFavoritesStore()
+
+      otherTabWrites(JSON.stringify([inception, alien]))
+
+      expect(store.favorites).toEqual([inception, alien])
+      expect(store.isFavorite('alien-1979')).toBe(true)
+      expect(store.count).toBe(2)
+    })
+
+    it('does not save a list received from another tab back to storage', async () => {
+      const store = useFavoritesStore()
+      const setItem = vi.spyOn(Storage.prototype, 'setItem')
+
+      otherTabWrites(JSON.stringify([inception]))
+      await nextTick()
+
+      expect(store.favorites).toEqual([inception])
+      expect(setItem).not.toHaveBeenCalled()
+    })
+
+    it('still saves local changes made after a sync', async () => {
+      const store = useFavoritesStore()
+      otherTabWrites(JSON.stringify([inception]))
+      await nextTick()
+
+      store.addFavorite(alien)
+      await nextTick()
+
+      expect(saved()).toEqual([inception, alien])
+    })
+
+    it('ignores data from another tab that is not a list, keeping the current favorites', () => {
+      const store = useFavoritesStore()
+      store.addFavorite(inception)
+
+      otherTabWrites('{not json')
+      otherTabWrites('{"id":"x"}')
+
+      expect(store.favorites).toEqual([inception])
+    })
+
+    it('drops invalid entries from another tab, as on load', () => {
+      const store = useFavoritesStore()
+
+      otherTabWrites(JSON.stringify([alien, { id: 'broken' }, alien]))
+
+      expect(store.favorites).toEqual([alien])
+    })
+
+    it('empties the list when another tab removes the key or clears the storage', () => {
+      const store = useFavoritesStore()
+      store.addFavorite(inception)
+      otherTabWrites(null)
+      expect(store.favorites).toEqual([])
+
+      store.addFavorite(alien)
+      otherTabWrites(null, null)
+      expect(store.favorites).toEqual([])
+    })
+
+    it('ignores changes to other storage keys', () => {
+      const store = useFavoritesStore()
+
+      otherTabWrites(JSON.stringify([inception]), 'some-other-key')
+
+      expect(store.favorites).toEqual([])
+    })
+
+    it('stops listening when the store is disposed', () => {
+      const removeEventListener = vi.spyOn(window, 'removeEventListener')
+      const store = useFavoritesStore()
+
+      store.$dispose()
+      otherTabWrites(JSON.stringify([inception]))
+
+      expect(removeEventListener).toHaveBeenCalledWith('storage', expect.any(Function))
+      expect(store.favorites).toEqual([])
+    })
   })
 })

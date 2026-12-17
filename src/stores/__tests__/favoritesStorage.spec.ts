@@ -1,7 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { MovieDetails, MovieSummary } from '@/types/movie'
-import { FAVORITES_STORAGE_KEY, loadFavorites, saveFavorites } from '../favoritesStorage'
+import {
+  FAVORITES_STORAGE_KEY,
+  loadFavorites,
+  onFavoritesChangedElsewhere,
+  saveFavorites,
+} from '../favoritesStorage'
 
 const inception: MovieSummary = {
   id: 'inception-2010',
@@ -129,6 +134,65 @@ describe('favoritesStorage', () => {
       })
 
       expect(saveFavorites([inception])).toBe(false)
+    })
+  })
+
+  describe('onFavoritesChangedElsewhere', () => {
+    function fire(init: StorageEventInit) {
+      window.dispatchEvent(new StorageEvent('storage', { storageArea: localStorage, ...init }))
+    }
+
+    it('reports validated favorites written by another tab', () => {
+      const onChange = vi.fn<(favorites: MovieSummary[]) => void>()
+      const stop = onFavoritesChangedElsewhere(onChange)
+
+      fire({ key: FAVORITES_STORAGE_KEY, newValue: JSON.stringify([{ ...alien, extra: 1 }]) })
+
+      expect(onChange).toHaveBeenCalledWith([alien])
+      stop()
+    })
+
+    it('ignores data that is not a list and other keys', () => {
+      const onChange = vi.fn<(favorites: MovieSummary[]) => void>()
+      const stop = onFavoritesChangedElsewhere(onChange)
+
+      fire({ key: FAVORITES_STORAGE_KEY, newValue: 'oops' })
+      fire({ key: 'other', newValue: JSON.stringify([alien]) })
+
+      expect(onChange).not.toHaveBeenCalled()
+      stop()
+    })
+
+    it('ignores events from other storage areas such as sessionStorage', () => {
+      const onChange = vi.fn<(favorites: MovieSummary[]) => void>()
+      const stop = onFavoritesChangedElsewhere(onChange)
+
+      fire({ key: FAVORITES_STORAGE_KEY, newValue: '[]', storageArea: sessionStorage })
+
+      expect(onChange).not.toHaveBeenCalled()
+      stop()
+    })
+
+    it('reports an empty list when the key is removed or the storage is cleared', () => {
+      const onChange = vi.fn<(favorites: MovieSummary[]) => void>()
+      const stop = onFavoritesChangedElsewhere(onChange)
+
+      fire({ key: FAVORITES_STORAGE_KEY, newValue: null })
+      fire({ key: null })
+
+      expect(onChange).toHaveBeenNthCalledWith(1, [])
+      expect(onChange).toHaveBeenNthCalledWith(2, [])
+      stop()
+    })
+
+    it('stops reporting after the returned function is called', () => {
+      const onChange = vi.fn<(favorites: MovieSummary[]) => void>()
+      const stop = onFavoritesChangedElsewhere(onChange)
+
+      stop()
+      fire({ key: FAVORITES_STORAGE_KEY, newValue: JSON.stringify([alien]) })
+
+      expect(onChange).not.toHaveBeenCalled()
     })
   })
 })

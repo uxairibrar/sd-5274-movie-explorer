@@ -1,6 +1,6 @@
 import { config } from '@vue/test-utils'
-import { createPinia, setActivePinia } from 'pinia'
-import { beforeEach } from 'vitest'
+import { createPinia, getActivePinia, getStores, setActivePinia } from 'pinia'
+import { afterEach, beforeEach } from 'vitest'
 import { createOnyx } from 'sit-onyx'
 
 import { createAppI18n } from '@/i18n'
@@ -22,4 +22,10 @@ config.global.plugins.push(i18n, createOnyx({ i18n: { locale: i18n.global.locale
 beforeEach(() => {
   localStorage.clear()
   setActivePinia(createPinia())
+})
+
+/** Dispose every store after each test, so store side effects (e.g. the favorites tab-sync listener) don't leak. */
+afterEach(() => {
+  const pinia = getActivePinia()
+  if (pinia) for (const store of getStores(pinia)) store.$dispose()
 })

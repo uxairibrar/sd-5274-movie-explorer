@@ -1,14 +1,15 @@
 import { defineStore } from 'pinia'
-import { computed, ref, watch } from 'vue'
+import { computed, onScopeDispose, ref, watch } from 'vue'
 
 import { toMovieSummary } from '@/types/movie'
 import type { MovieSummary } from '@/types/movie'
-import { loadFavorites, saveFavorites } from './favoritesStorage'
+import { loadFavorites, onFavoritesChangedElsewhere, saveFavorites } from './favoritesStorage'
 
 /**
  * Global favorites (D-003): a list of movie summaries without duplicates, restored from
- * localStorage when the store is created and saved after every change. Storage problems never
- * break the store; it then keeps working in memory.
+ * localStorage when the store is created and saved after every change. Changes made in other
+ * browser tabs are applied too (REQ-033). Storage problems never break the store; it then keeps
+ * working in memory.
  */
 export const useFavoritesStore = defineStore('favorites', () => {
   /** Favorite movies, in the order they were added. Change them only through the actions below. */
@@ -41,7 +42,29 @@ export const useFavoritesStore = defineStore('favorites', () => {
     else addFavorite(movie)
   }
 
-  watch(favorites, (value) => saveFavorites(value), { deep: true })
+  /**
+   * The favorites another tab last wrote, as JSON. That list is already saved, so saving it
+   * again would echo it back and could ping-pong between tabs. Compared by content, so a local
+   * change made afterwards is still saved.
+   */
+  let lastReceived: string | undefined
+
+  watch(
+    favorites,
+    (value) => {
+      if (JSON.stringify(value) === lastReceived) return
+      lastReceived = undefined
+      saveFavorites(value)
+    },
+    { deep: true },
+  )
+
+  const stopSync = onFavoritesChangedElsewhere((list) => {
+    lastReceived = JSON.stringify(list)
+    favorites.value = list
+  })
+  // Stop listening when the store is disposed (`store.$dispose()`), e.g. between tests.
+  onScopeDispose(stopSync)
 
   return { favorites, count, isFavorite, addFavorite, removeFavorite, toggleFavorite }
 })
