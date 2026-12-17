@@ -76,6 +76,8 @@ const deDE: MessageSchema = {
     ratingValue: '{rating} / 10',
     director: 'Regie',
     cast: 'Besetzung',
+    castMember: 'Besetzung',
+    people: 'Regie & Besetzung',
     notFoundTitle: 'Film nicht gefunden',
     notFoundHint:
       'Es gibt keinen Film mit dieser ID. Der Link ist möglicherweise falsch oder veraltet.',

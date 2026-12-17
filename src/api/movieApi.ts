@@ -1,4 +1,4 @@
-import { isMovieSummary } from '@/types/movie'
+import { isCreditedPerson, isMovieSummary } from '@/types/movie'
 import type { MovieDetails, MovieSearchParams, MovieSummary, Paginated } from '@/types/movie'
 import { apiClient } from './client'
 import { AppError, isCancelledRequest, toAppError } from './errors'
@@ -11,6 +11,11 @@ function isStringArray(value: unknown): value is string[] {
   return Array.isArray(value) && value.every((item) => typeof item === 'string')
 }
 
+/** Optional list of people: missing, or an array of valid `CreditedPerson` entries. */
+function isOptionalPeople(value: unknown): boolean {
+  return value === undefined || (Array.isArray(value) && value.every(isCreditedPerson))
+}
+
 function isMovieDetails(value: unknown): value is MovieDetails {
   return (
     isMovieSummary(value) &&
@@ -19,7 +24,9 @@ function isMovieDetails(value: unknown): value is MovieDetails {
     typeof value.director === 'string' &&
     isStringArray(value.cast) &&
     isStringArray(value.genres) &&
-    typeof value.rating === 'number'
+    typeof value.rating === 'number' &&
+    isOptionalPeople(value.directors) &&
+    isOptionalPeople(value.castMembers)
   )
 }
 

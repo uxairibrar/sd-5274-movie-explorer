@@ -10,7 +10,8 @@ const movie: MovieSummary = {
   id: 'inception-2010',
   title: 'Inception',
   releaseDate: '2010-07-16',
-  posterUrl: '/posters/inception-2010.svg',
+  posterUrl:
+    'https://upload.wikimedia.org/wikipedia/en/2/2e/Inception_%282010%29_theatrical_poster.jpg',
 }
 
 function mountCard() {
@@ -30,17 +31,19 @@ describe('MovieCard', () => {
   it('shows the poster with meaningful alt text', () => {
     const img = mountCard().find('img')
 
-    expect(img.attributes('src')).toBe('/posters/inception-2010.svg')
+    expect(img.attributes('src')).toBe(movie.posterUrl)
+    expect(img.attributes('loading')).toBe('lazy')
     expect(img.attributes('alt')).toBe('Poster of Inception')
   })
 
-  it('falls back to the placeholder poster when the image fails to load', async () => {
+  it('shows a labelled placeholder when the poster fails to load', async () => {
     const wrapper = mountCard()
 
     await wrapper.find('img').trigger('error')
 
-    expect(wrapper.find('img').attributes('src')).toBe('/posters/fallback.svg')
-    expect(wrapper.find('img').attributes('alt')).toBe('Poster of Inception')
+    expect(wrapper.find('img').exists()).toBe(false)
+    const placeholder = wrapper.find('[role="img"]')
+    expect(placeholder.attributes('aria-label')).toBe('Poster of Inception')
   })
 
   it('links the title to the movie details page', () => {

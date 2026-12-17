@@ -37,7 +37,7 @@ describe('searchMovies', () => {
           id: 'the-matrix-1999',
           title: 'The Matrix',
           releaseDate: '1999-03-31',
-          posterUrl: '/posters/the-matrix-1999.svg',
+          posterUrl: movies.find((movie) => movie.id === 'the-matrix-1999')?.posterUrl,
         },
       ],
       total: 1,

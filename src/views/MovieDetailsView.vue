@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { iconArrowSmallLeft, iconVideocamDisabled } from '@sit-onyx/icons'
-import { OnyxHeadline, OnyxIcon, OnyxLink, OnyxTag } from 'sit-onyx'
-import { computed, ref, watch } from 'vue'
+import { OnyxAvatar, OnyxHeadline, OnyxIcon, OnyxLink, OnyxTag } from 'sit-onyx'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
@@ -9,10 +9,9 @@ import EmptyState from '@/components/EmptyState.vue'
 import FavoriteButton from '@/components/FavoriteButton.vue'
 import ErrorState from '@/components/ErrorState.vue'
 import LoadingState from '@/components/LoadingState.vue'
+import MoviePoster from '@/components/MoviePoster.vue'
 import { useGenreLabel } from '@/composables/useGenreLabel'
 import { useMovieDetails } from '@/composables/useMovieDetails'
-
-const FALLBACK_POSTER_URL = '/posters/fallback.svg'
 
 /** The movie ID from the URL (`/movie/:id`, passed as a prop by the router). */
 const props = defineProps<{ id: string }>()
@@ -44,14 +43,20 @@ const backLink = computed(() => {
   return { href: '/', label: t('details.backToSearch') }
 })
 
-const posterFailed = ref(false)
-watch(
-  () => movie.value?.posterUrl,
-  () => (posterFailed.value = false),
-)
-const posterSrc = computed(() =>
-  posterFailed.value || !movie.value ? FALLBACK_POSTER_URL : movie.value.posterUrl,
-)
+/**
+ * Directors and cast with photos, for the "Director & cast" section. Falls back to the plain
+ * names (shown with initials) when the movie has no photo data.
+ */
+const people = computed(() => {
+  if (!movie.value) return []
+  const { director, cast, directors, castMembers } = movie.value
+  const crew = directors ?? [{ name: director, imageUrl: null }]
+  const actors = castMembers ?? cast.map((name) => ({ name, imageUrl: null }))
+  return [
+    ...crew.map((person) => ({ ...person, role: t('details.director') })),
+    ...actors.map((person) => ({ ...person, role: t('details.castMember') })),
+  ]
+})
 </script>
 
 <template>
@@ -79,14 +84,7 @@ const posterSrc = computed(() =>
     <ErrorState v-else-if="error" :error="error" @retry="retry" />
 
     <article v-else-if="movie" class="details__movie">
-      <img
-        class="details__poster"
-        :src="posterSrc"
-        :alt="t('movie.posterAlt', { title: movie.title })"
-        width="400"
-        height="600"
-        @error="posterFailed = true"
-      />
+      <MoviePoster class="details__poster" :src="movie.posterUrl" :title="movie.title" />
 
       <div class="details__info">
         <div class="details__heading">
@@ -112,6 +110,27 @@ const posterSrc = computed(() =>
           <dd>{{ movie.cast.join(', ') }}</dd>
         </dl>
       </div>
+
+      <section class="details__people" :aria-labelledby="`people-${movie.id}`">
+        <h3 :id="`people-${movie.id}`" class="details__people-title">{{ t('details.people') }}</h3>
+        <ul class="details__people-list">
+          <li
+            v-for="person in people"
+            :key="`${person.role}-${person.name}`"
+            class="details__person"
+          >
+            <!-- The name is shown next to it, so the avatar's own label is hidden. -->
+            <OnyxAvatar
+              :full-name="person.name"
+              :src="person.imageUrl ?? undefined"
+              size="64px"
+              aria-hidden="true"
+            />
+            <span class="details__person-name">{{ person.name }}</span>
+            <span class="details__person-role">{{ person.role }}</span>
+          </li>
+        </ul>
+      </section>
     </article>
   </section>
 </template>
@@ -190,6 +209,42 @@ const posterSrc = computed(() =>
 .details__plot {
   margin: 0;
   max-width: 65ch;
+}
+
+.details__people {
+  grid-column: 1 / -1;
+}
+
+.details__people-title {
+  margin: 0 0 var(--onyx-density-md);
+  font-size: var(--onyx-font-size-md, 1rem);
+}
+
+.details__people-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  gap: var(--onyx-density-lg) var(--onyx-density-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.details__person {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--onyx-density-2xs);
+  text-align: center;
+}
+
+.details__person-name {
+  font-weight: var(--onyx-font-weight-semibold, 600);
+  overflow-wrap: anywhere;
+}
+
+.details__person-role {
+  color: var(--onyx-color-text-icons-neutral-medium);
+  font-size: var(--onyx-font-size-sm, 0.875rem);
 }
 
 .details__facts {

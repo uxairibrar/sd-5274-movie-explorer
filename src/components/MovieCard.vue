@@ -1,13 +1,11 @@
 <script setup lang="ts">
 import { OnyxCard, OnyxHeadline } from 'sit-onyx'
-import { computed, ref, watch } from 'vue'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import type { MovieSummary } from '@/types/movie'
 import FavoriteButton from './FavoriteButton.vue'
-
-/** Poster shown when a movie's own poster can't be loaded. */
-const FALLBACK_POSTER_URL = '/posters/fallback.svg'
+import MoviePoster from './MoviePoster.vue'
 
 /**
  * A movie in a result list: poster, title, release date and a favorite toggle.
@@ -18,14 +16,7 @@ const props = defineProps<{
   movie: MovieSummary
 }>()
 
-const { t, locale } = useI18n()
-
-const posterFailed = ref(false)
-watch(
-  () => props.movie.posterUrl,
-  () => (posterFailed.value = false),
-)
-const posterSrc = computed(() => (posterFailed.value ? FALLBACK_POSTER_URL : props.movie.posterUrl))
+const { locale } = useI18n()
 
 const detailsLink = computed(() => `/movie/${encodeURIComponent(props.movie.id)}`)
 
@@ -39,15 +30,7 @@ const formattedReleaseDate = computed(() =>
 
 <template>
   <OnyxCard class="movie-card">
-    <img
-      class="movie-card__poster"
-      :src="posterSrc"
-      :alt="t('movie.posterAlt', { title: movie.title })"
-      width="400"
-      height="600"
-      loading="lazy"
-      @error="posterFailed = true"
-    />
+    <MoviePoster class="movie-card__poster" :src="movie.posterUrl" :title="movie.title" lazy />
     <OnyxHeadline is="h2" class="movie-card__title">
       <RouterLink class="movie-card__link" :to="detailsLink">{{ movie.title }}</RouterLink>
     </OnyxHeadline>
