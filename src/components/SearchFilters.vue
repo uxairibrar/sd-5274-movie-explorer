@@ -8,7 +8,7 @@ import {
   OnyxSegmentedControl,
   OnyxStepper,
 } from 'sit-onyx'
-import { computed, ref } from 'vue'
+import { computed, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { useGenreLabel } from '@/composables/useGenreLabel'
@@ -28,9 +28,9 @@ const filters = defineModel<MovieFilters>({ required: true })
 
 const { t, locale } = useI18n()
 
-/** Range accepted by the year fields. */
+/** Range accepted by the year fields, also shown as placeholders while a field is empty. */
 const YEAR_MIN = 1900
-const YEAR_MAX = 2100
+const YEAR_MAX = new Date().getFullYear()
 /** "Any" plus the rating thresholds offered; `0` stands for "no minimum". */
 const RATING_STEPS = [8, 8.5, 9] as const
 
@@ -59,6 +59,49 @@ function update(changes: Partial<MovieFilters>): void {
   filters.value = { ...filters.value, ...changes }
 }
 
+/**
+ * onyx steps an empty year field from 0, so its +/− buttons and arrow keys would always jump to
+ * 1900. Instead, the first step from an empty field starts at its placeholder: "until" − gives the
+ * year before the current one, "from" + gives 1901. The direction is noted while the press is
+ * captured, before onyx handles it.
+ */
+let pendingStep: 1 | -1 | null = null
+
+function noteStep(direction: 1 | -1): void {
+  pendingStep = direction
+  // Forget it after this event, so a later typed value is never treated as a step.
+  setTimeout(() => (pendingStep = null))
+}
+
+/** Notes a click on a stepper's −/+ button; − comes before the field, + after it. */
+function onYearClick(event: MouseEvent): void {
+  const wrapper = event.currentTarget
+  if (!(event.target instanceof Element) || !(wrapper instanceof HTMLElement)) return
+  const button = event.target.closest('button')
+  const input = wrapper.querySelector('input')
+  if (!button || !input) return
+  const inputIsAfter = button.compareDocumentPosition(input) & Node.DOCUMENT_POSITION_FOLLOWING
+  noteStep(inputIsAfter ? -1 : 1)
+}
+
+/** Notes the arrow keys, which onyx also uses to step. */
+function onYearKeydown(event: KeyboardEvent): void {
+  if (event.key === 'ArrowUp') noteStep(1)
+  else if (event.key === 'ArrowDown') noteStep(-1)
+}
+
+/** Applies a year from a stepper, starting a first step from an empty field at its placeholder. */
+function updateYear(field: 'yearFrom' | 'yearTo', value: number | undefined): void {
+  const step = pendingStep
+  pendingStep = null
+  let year = value ?? null
+  if (year !== null && step !== null && filters.value[field] === null) {
+    const start = field === 'yearFrom' ? YEAR_MIN : YEAR_MAX
+    year = Math.min(YEAR_MAX, Math.max(YEAR_MIN, start + step))
+  }
+  update(field === 'yearFrom' ? { yearFrom: year } : { yearTo: year })
+}
+
 /** Adds or removes one genre, keeping the others. */
 function toggleGenre(genre: string, selected: boolean): void {
   const others = filters.value.genres.filter((value) => value !== genre)
@@ -70,8 +113,15 @@ function isChecked(event: Event): boolean {
   return event.target instanceof HTMLInputElement && event.target.checked
 }
 
+const body = useTemplateRef<HTMLElement>('body')
+
+/**
+ * Resets every filter. The Clear button then disappears, so keyboard focus moves to the panel's
+ * "Filters" header instead of getting lost.
+ */
 function clear(): void {
   filters.value = { ...NO_FILTERS, genres: [] }
+  body.value?.closest('details')?.querySelector('summary')?.focus()
 }
 </script>
 
@@ -86,7 +136,7 @@ function clear(): void {
         </span>
       </template>
 
-      <div class="search-filters__body">
+      <div ref="body" class="search-filters__body">
         <!--
           Genres as toggle chips: real checkboxes (keyboard and screen readers treat them as such),
           visually hidden inside a pill-shaped label. onyx has no selectable chip; OnyxFilterTag is
@@ -109,22 +159,28 @@ function clear(): void {
         </fieldset>
 
         <div class="search-filters__years">
-          <OnyxStepper
-            :label="t('filters.yearFrom')"
-            :min="YEAR_MIN"
-            :max="YEAR_MAX"
-            :format-number="false"
-            :model-value="filters.yearFrom"
-            @update:model-value="update({ yearFrom: $event ?? null })"
-          />
-          <OnyxStepper
-            :label="t('filters.yearTo')"
-            :min="YEAR_MIN"
-            :max="YEAR_MAX"
-            :format-number="false"
-            :model-value="filters.yearTo"
-            @update:model-value="update({ yearTo: $event ?? null })"
-          />
+          <div @click.capture="onYearClick" @keydown.capture="onYearKeydown">
+            <OnyxStepper
+              :label="t('filters.yearFrom')"
+              :min="YEAR_MIN"
+              :max="YEAR_MAX"
+              :placeholder="String(YEAR_MIN)"
+              :format-number="false"
+              :model-value="filters.yearFrom"
+              @update:model-value="updateYear('yearFrom', $event ?? undefined)"
+            />
+          </div>
+          <div @click.capture="onYearClick" @keydown.capture="onYearKeydown">
+            <OnyxStepper
+              :label="t('filters.yearTo')"
+              :min="YEAR_MIN"
+              :max="YEAR_MAX"
+              :placeholder="String(YEAR_MAX)"
+              :format-number="false"
+              :model-value="filters.yearTo"
+              @update:model-value="updateYear('yearTo', $event ?? undefined)"
+            />
+          </div>
         </div>
 
         <fieldset class="search-filters__rating">
@@ -137,11 +193,12 @@ function clear(): void {
           />
         </fieldset>
 
+        <!-- Only offered when there is something to clear. -->
         <OnyxButton
+          v-if="activeCount > 0"
           class="search-filters__clear"
           :label="t('filters.clear')"
           mode="outline"
-          :disabled="activeCount === 0"
           @click="clear"
         />
       </div>

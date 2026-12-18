@@ -9,8 +9,12 @@ import SearchFilters from '../SearchFilters.vue'
 const GENRES = ['Action', 'Drama', 'Horror']
 
 /** Mounts the panel with a working `v-model`, like a parent component would. */
-function mountFilters(filters: MovieFilters = { ...NO_FILTERS, genres: [] }) {
+function mountFilters(
+  filters: MovieFilters = { ...NO_FILTERS, genres: [] },
+  options: { attachTo?: HTMLElement } = {},
+) {
   const wrapper = mount(SearchFilters, {
+    ...options,
     props: {
       genres: GENRES,
       modelValue: filters,
@@ -44,6 +48,46 @@ describe('SearchFilters', () => {
     expect(wrapper.find('details').attributes('open')).toBeDefined()
     await wrapper.find('summary').trigger('click')
     expect(wrapper.find('details').attributes('open')).toBeUndefined()
+  })
+
+  it('shows the year range as placeholders without setting a year filter', async () => {
+    const wrapper = mountFilters()
+    await open(wrapper)
+    const years = wrapper.findAll<HTMLInputElement>('input[type="number"], input[inputmode]')
+
+    expect(years.map((input) => input.attributes('placeholder'))).toEqual([
+      '1900',
+      String(new Date().getFullYear()),
+    ])
+    expect(years.every((input) => input.element.value === '')).toBe(true)
+  })
+
+  it('steps an empty year field from its placeholder, not from 1900', async () => {
+    const thisYear = new Date().getFullYear()
+    const wrapper = mountFilters()
+    await open(wrapper)
+    // −/+ of "from", then −/+ of "until".
+    const [, fromPlus, untilMinus] = wrapper.findAll('.search-filters__years button')
+
+    await untilMinus?.trigger('click')
+    expect(emitted(wrapper).at(-1)?.yearTo).toBe(thisYear - 1)
+
+    await fromPlus?.trigger('click')
+    expect(emitted(wrapper).at(-1)?.yearFrom).toBe(1901)
+
+    // Once a year is set, onyx steps from it as usual.
+    await untilMinus?.trigger('click')
+    expect(emitted(wrapper).at(-1)?.yearTo).toBe(thisYear - 2)
+  })
+
+  it('steps an empty year field from its placeholder with the arrow keys', async () => {
+    const wrapper = mountFilters()
+    await open(wrapper)
+    const until = wrapper.findAll('.search-filters__years input').at(1)
+
+    await until?.trigger('keydown', { key: 'ArrowDown' })
+
+    expect(emitted(wrapper).at(-1)?.yearTo).toBe(new Date().getFullYear() - 1)
   })
 
   it('shows the number of active filters in the header', () => {
@@ -108,13 +152,29 @@ describe('SearchFilters', () => {
     expect(emitted(wrapper).at(-1)?.minRating).toBeNull()
   })
 
-  it('clears every filter, and disables Clear when nothing is set', async () => {
-    const wrapper = mountFilters({ genres: ['Drama'], yearFrom: 1990, yearTo: 2000, minRating: 9 })
-    const clear = () => wrapper.findAll('button').find((b) => b.text().includes('Clear filters'))!
+  it('clears every filter, then hides Clear and moves focus to the panel header', async () => {
+    // Attached to the document, so focus can move.
+    const wrapper = mountFilters(
+      { genres: ['Drama'], yearFrom: 1990, yearTo: 2000, minRating: 9 },
+      { attachTo: document.body },
+    )
+    const clear = () => wrapper.findAll('button').find((b) => b.text().includes('Clear filters'))
 
-    await clear().trigger('click')
+    await clear()?.trigger('click')
 
     expect(emitted(wrapper).at(-1)).toEqual(NO_FILTERS)
-    expect(clear().attributes('disabled')).toBeDefined()
+    expect(clear()).toBeUndefined()
+    expect(document.activeElement).toBe(wrapper.find('summary').element)
+    wrapper.unmount()
+  })
+
+  it('shows Clear only when a filter is set', async () => {
+    const hasClear = (filters?: MovieFilters) =>
+      mountFilters(filters)
+        .findAll('button')
+        .some((b) => b.text().includes('Clear filters'))
+
+    expect(hasClear()).toBe(false)
+    expect(hasClear({ ...NO_FILTERS, genres: [], minRating: 8 })).toBe(true)
   })
 })
