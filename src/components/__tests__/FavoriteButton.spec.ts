@@ -46,4 +46,18 @@ describe('FavoriteButton', () => {
     expect(store.isFavorite('inception-2010')).toBe(false)
     expect(button.attributes('aria-pressed')).toBe('false')
   })
+  it('shows a visible "Favorite" text with showLabel, and toggles the same way', async () => {
+    const store = useFavoritesStore()
+    const wrapper = mount(FavoriteButton, { props: { movie, showLabel: true } })
+    const button = wrapper.find('button')
+
+    expect(button.text()).toBe('Favorite')
+    // The visible text is part of the accessible name (WCAG 2.5.3).
+    expect(button.attributes('aria-label')).toBe('Favorite: Inception')
+    expect(button.attributes('aria-pressed')).toBe('false')
+
+    await button.trigger('click')
+    expect(store.isFavorite('inception-2010')).toBe(true)
+    expect(button.attributes('aria-pressed')).toBe('true')
+  })
 })

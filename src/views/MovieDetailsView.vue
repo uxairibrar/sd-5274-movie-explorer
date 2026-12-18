@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { iconArrowSmallLeft, iconVideocamDisabled } from '@sit-onyx/icons'
+import { iconArrowSmallLeft, iconStarFilled, iconVideocamDisabled } from '@sit-onyx/icons'
 import { OnyxAvatar, OnyxHeadline, OnyxIcon, OnyxLink, OnyxTag } from 'sit-onyx'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -20,12 +20,21 @@ const { t, locale } = useI18n()
 const genreLabel = useGenreLabel()
 const route = useRoute()
 const router = useRouter()
-const { movie, loading, error, retry, isNotFound, releaseYear } = useMovieDetails(() => props.id)
+const { movie, loading, error, retry, isNotFound } = useMovieDetails(() => props.id)
 
 /** The rating in the active language's number format, e.g. "8.5" or "8,5". */
 const rating = computed(() =>
   movie.value
     ? new Intl.NumberFormat(locale.value, { minimumFractionDigits: 1 }).format(movie.value.rating)
+    : '',
+)
+
+/** Release date in the active locale. Parsed as UTC so the date never shifts by a day. */
+const releaseDate = computed(() =>
+  movie.value
+    ? new Intl.DateTimeFormat(locale.value, { dateStyle: 'long', timeZone: 'UTC' }).format(
+        new Date(`${movie.value.releaseDate}T00:00:00Z`),
+      )
     : '',
 )
 
@@ -44,17 +53,23 @@ const backLink = computed(() => {
 })
 
 /**
- * Directors and cast with photos, for the "Director & cast" section. Falls back to the plain
- * names (shown with initials) when the movie has no photo data.
+ * Director and cast, each shown as its own group of person cards. Falls back to the plain names
+ * (shown with initials) when the movie has no photo data.
  */
-const people = computed(() => {
+const peopleGroups = computed(() => {
   if (!movie.value) return []
-  const { director, cast, directors, castMembers } = movie.value
-  const crew = directors ?? [{ name: director, imageUrl: null }]
-  const actors = castMembers ?? cast.map((name) => ({ name, imageUrl: null }))
+  const { id, director, cast, directors, castMembers } = movie.value
   return [
-    ...crew.map((person) => ({ ...person, role: t('details.director') })),
-    ...actors.map((person) => ({ ...person, role: t('details.castMember') })),
+    {
+      id: `director-${id}`,
+      title: t('details.director'),
+      people: directors ?? [{ name: director, imageUrl: null }],
+    },
+    {
+      id: `cast-${id}`,
+      title: t('details.cast'),
+      people: castMembers ?? cast.map((name) => ({ name, imageUrl: null })),
+    },
   ]
 })
 </script>
@@ -87,11 +102,19 @@ const people = computed(() => {
       <MoviePoster class="details__poster" :src="movie.posterUrl" :title="movie.title" />
 
       <div class="details__info">
-        <div class="details__heading">
-          <OnyxHeadline is="h2">{{ movie.title }}</OnyxHeadline>
-          <FavoriteButton :movie="movie" />
-        </div>
-        <p class="details__year">{{ releaseYear }}</p>
+        <OnyxHeadline is="h2" class="details__title">{{ movie.title }}</OnyxHeadline>
+
+        <!-- Release date and rating on one line; "Rating" is spelled out for screen readers. -->
+        <p class="details__meta">
+          <time :datetime="movie.releaseDate">{{ releaseDate }}</time>
+          <span aria-hidden="true">·</span>
+          <span class="details__rating">
+            <OnyxIcon class="details__rating-icon" :icon="iconStarFilled" aria-hidden="true" />
+            <span class="onyx-visually-hidden">{{ t('details.rating') }}</span>{{
+              t('details.ratingValue', { rating })
+            }}
+          </span>
+        </p>
 
         <ul class="details__genres" :aria-label="t('details.genres')">
           <li v-for="genre in movie.genres" :key="genre">
@@ -101,33 +124,26 @@ const people = computed(() => {
 
         <p class="details__plot">{{ movie.plot }}</p>
 
-        <dl class="details__facts">
-          <dt>{{ t('details.rating') }}</dt>
-          <dd>{{ t('details.ratingValue', { rating }) }}</dd>
-          <dt>{{ t('details.director') }}</dt>
-          <dd>{{ movie.director }}</dd>
-          <dt>{{ t('details.cast') }}</dt>
-          <dd>{{ movie.cast.join(', ') }}</dd>
-        </dl>
+        <FavoriteButton class="details__favorite" :movie="movie" show-label />
       </div>
 
-      <section class="details__people" :aria-labelledby="`people-${movie.id}`">
-        <h3 :id="`people-${movie.id}`" class="details__people-title">{{ t('details.people') }}</h3>
+      <section
+        v-for="group in peopleGroups"
+        :key="group.id"
+        class="details__people"
+        :aria-labelledby="group.id"
+      >
+        <h3 :id="group.id" class="details__people-title">{{ group.title }}</h3>
         <ul class="details__people-list">
-          <li
-            v-for="person in people"
-            :key="`${person.role}-${person.name}`"
-            class="details__person"
-          >
+          <li v-for="person in group.people" :key="person.name" class="details__person">
             <!-- The name is shown next to it, so the avatar's own label is hidden. -->
             <OnyxAvatar
               :full-name="person.name"
               :src="person.imageUrl ?? undefined"
-              size="64px"
+              size="48px"
               aria-hidden="true"
             />
             <span class="details__person-name">{{ person.name }}</span>
-            <span class="details__person-role">{{ person.role }}</span>
           </li>
         </ul>
       </section>
@@ -168,6 +184,10 @@ const people = computed(() => {
   .details__movie {
     grid-template-columns: 1fr;
   }
+
+  .details__poster {
+    justify-self: center;
+  }
 }
 
 .details__poster {
@@ -178,6 +198,7 @@ const people = computed(() => {
   aspect-ratio: 2 / 3;
   object-fit: cover;
   border-radius: var(--onyx-radius-md);
+  box-shadow: var(--onyx-shadow-medium-bottom);
 }
 
 .details__info {
@@ -186,15 +207,40 @@ const people = computed(() => {
   gap: var(--onyx-density-md);
 }
 
-.details__heading {
-  display: flex;
-  align-items: center;
-  gap: var(--onyx-density-sm);
+.details__title {
+  font-size: 2.25rem;
+  line-height: 2.75rem;
+  overflow-wrap: anywhere;
 }
 
-.details__year {
-  margin: 0;
+@media (max-width: 576px) {
+  .details__title {
+    font-size: 1.75rem;
+    line-height: 2.25rem;
+  }
+}
+
+/* Date · rating, right under the title. */
+.details__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--onyx-density-xs);
+  margin: calc(-1 * var(--onyx-density-xs)) 0 0;
   color: var(--onyx-color-text-icons-neutral-medium);
+  font-size: 1.125rem;
+}
+
+.details__rating {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--onyx-density-3xs);
+  color: var(--onyx-color-text-icons-neutral-intense);
+  font-weight: var(--onyx-font-weight-semibold, 600);
+}
+
+.details__rating-icon {
+  color: var(--onyx-color-text-icons-warning-intense, var(--onyx-color-base-warning-500));
 }
 
 .details__genres {
@@ -209,56 +255,48 @@ const people = computed(() => {
 .details__plot {
   margin: 0;
   max-width: 65ch;
+  font-size: 1.0625rem;
+  line-height: 1.6;
 }
 
+.details__favorite {
+  align-self: flex-start;
+}
+
+/* Director and cast: full width below poster and text, each set apart by a divider. */
 .details__people {
   grid-column: 1 / -1;
+  padding-top: var(--onyx-density-lg);
+  border-top: 1px solid var(--onyx-color-component-border-neutral);
 }
 
 .details__people-title {
   margin: 0 0 var(--onyx-density-md);
-  font-size: var(--onyx-font-size-md, 1rem);
+  font-size: 1.25rem;
 }
 
 .details__people-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
-  gap: var(--onyx-density-lg) var(--onyx-density-md);
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: var(--onyx-density-sm);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+/* A person card: photo (or initials) and name side by side. */
 .details__person {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: var(--onyx-density-2xs);
-  text-align: center;
+  gap: var(--onyx-density-sm);
+  padding: var(--onyx-density-sm);
+  border: 1px solid var(--onyx-color-component-border-neutral);
+  border-radius: var(--onyx-radius-md);
+  background-color: var(--onyx-color-base-background-blank);
 }
 
 .details__person-name {
   font-weight: var(--onyx-font-weight-semibold, 600);
   overflow-wrap: anywhere;
-}
-
-.details__person-role {
-  color: var(--onyx-color-text-icons-neutral-medium);
-  font-size: var(--onyx-font-size-sm, 0.875rem);
-}
-
-.details__facts {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: var(--onyx-density-2xs) var(--onyx-density-md);
-  margin: 0;
-}
-
-.details__facts dt {
-  font-weight: var(--onyx-font-weight-semibold, 600);
-}
-
-.details__facts dd {
-  margin: 0;
 }
 </style>

@@ -96,11 +96,36 @@ function setSearchTarget(element: unknown): void {
 </template>
 
 <style scoped>
+/*
+ * Light grey sidebar, so navigation and search tools read as their own area next to the white page.
+ * onyx's "tinted" background is almost white, so this uses its neutral-200 grey instead. The extra
+ * class beats onyx's `.onyx-sidebar:not(.onyx-sidebar--temporary)` white background.
+ */
+.app-sidebar.onyx-sidebar {
+  background-color: var(--onyx-color-base-neutral-200);
+}
+
+/* onyx gives inactive links a white background and the same grey on hover: make them transparent on
+   the grey and white on hover. The active link keeps onyx's light primary highlight. */
+.app-sidebar :deep(.onyx-sidebar-item:not(.onyx-sidebar-item--active)) {
+  background-color: transparent;
+}
+
+.app-sidebar :deep(.onyx-sidebar-item:not(.onyx-sidebar-item--active):hover) {
+  background-color: var(--onyx-color-base-background-blank);
+}
+
+/* Links as rounded pills, inset from the edges, so the icons line up with the app name above. */
+.app-sidebar :deep(.onyx-sidebar-item) {
+  border-radius: var(--onyx-radius-md);
+}
+
 .app-sidebar__nav {
   display: flex;
   flex-direction: column;
+  gap: var(--onyx-density-3xs);
   /* Space between the header and the first link. */
-  padding-top: 1rem;
+  padding: 1rem var(--onyx-density-xs) 0;
 }
 
 .app-sidebar__badge {

@@ -33,13 +33,17 @@ async function open(wrapper: ReturnType<typeof mountFilters>) {
 }
 
 describe('SearchFilters', () => {
-  it('starts collapsed without filters, and open when filters are set', () => {
-    expect(mountFilters().find('details').attributes('open')).toBeUndefined()
+  it('starts open, with or without filters set, and can be collapsed', async () => {
     expect(
       mountFilters({ ...NO_FILTERS, genres: ['Drama'] })
         .find('details')
         .attributes('open'),
     ).toBeDefined()
+
+    const wrapper = mountFilters()
+    expect(wrapper.find('details').attributes('open')).toBeDefined()
+    await wrapper.find('summary').trigger('click')
+    expect(wrapper.find('details').attributes('open')).toBeUndefined()
   })
 
   it('shows the number of active filters in the header', () => {
