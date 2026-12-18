@@ -35,8 +35,8 @@ const YEAR_MAX = 2100
 const RATING_STEPS = [8, 8.5, 9] as const
 
 const activeCount = computed(() => countActiveFilters(filters.value))
-/** Open the panel straight away when the page loads with filters (e.g. from a shared link). */
-const openItems = ref<string[]>(activeCount.value > 0 ? ['filters'] : [])
+/** The panel starts open, so the filters are visible right away; users can collapse it. */
+const openItems = ref<string[]>(['filters'])
 
 const genreLabel = useGenreLabel()
 /** Values stay English (API and URL); labels are translated and sorted in the active language. */

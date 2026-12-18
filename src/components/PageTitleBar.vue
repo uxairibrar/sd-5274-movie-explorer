@@ -32,7 +32,7 @@ const title = computed(() => (route.meta.titleKey ? t(route.meta.titleKey) : '')
   font-size: 2rem;
   line-height: 1.25;
   font-weight: 700;
-  color: var(--onyx-color-text-icons-primary-intense);
+  color: var(--onyx-color-text-icons-neutral-intense);
   overflow-wrap: anywhere;
 }
 
