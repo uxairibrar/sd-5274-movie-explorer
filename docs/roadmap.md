@@ -49,8 +49,9 @@ In this order if time allows. Each booster updates the README, traceability and 
 |---|---|---|---|---|
 | #15 | 12 | Pagination of search results (API envelope ready, D-004) | REQ-028 | ✅ |
 | #16 | 12 | Advanced search filters | REQ-029 | ✅ |
-| #17 | 12 | Internationalisation with vue-i18n | REQ-031 | 🟡 |
+| #17 | 12 | Internationalisation with vue-i18n | REQ-031 | ✅ |
 | #18 | 12 | Cross-tab favorites sync | REQ-033 | ✅ |
+| #37 | 12 | Sidebar layout for navigation, search and filters (D-008) | REQ-004, REQ-008, REQ-015, REQ-029, REQ-034 | ✅ |
 
 > sit-onyx (REQ-027) is part of M1 (D-002) and search state in the URL (REQ-032) is part of M2 (D-005). Both stay Boosters in [requirements.md](./requirements.md) because the brief makes them optional.
 
