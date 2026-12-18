@@ -70,8 +70,8 @@ watch(page, () => searchSection.value?.scrollIntoView?.({ behavior: 'smooth', bl
       :icon="iconSearchX"
     />
     <template v-else>
-      <!-- Not shown on screen, but announced to screen readers when the results change. -->
-      <p class="home__count onyx-visually-hidden" role="status">
+      <!-- Shown above the results and announced to screen readers when they change. -->
+      <p class="home__count" role="status">
         {{
           pageCount > 1
             ? t('home.resultRange', { start: range.start, end: range.end, total })
@@ -129,7 +129,9 @@ watch(page, () => searchSection.value?.scrollIntoView?.({ behavior: 'smooth', bl
 }
 
 .home__count {
-  align-self: flex-start;
   margin: 0;
+  color: var(--onyx-color-text-icons-neutral-medium);
+  font-size: var(--onyx-font-size-sm, 0.875rem);
+  font-weight: var(--onyx-font-weight-semibold, 600);
 }
 </style>

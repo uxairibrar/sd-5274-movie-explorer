@@ -10,7 +10,8 @@ import LanguageSwitcher from './LanguageSwitcher.vue'
 /**
  * App-wide header: app name (links home) and the language dropdown. The main navigation lives in
  * the sidebar (`AppSidebar`); on narrow screens a menu button here opens it as a drawer.
- * OnyxNavBar renders the `<header>` landmark and the single home link from `app-name`.
+ * OnyxNavBar renders the `<header>` landmark and the single home link from `app-name`. Both
+ * controls sit in its global context area, so they stay directly reachable on mobile.
  */
 const { t } = useI18n()
 const sidebar = useSidebar()
@@ -21,7 +22,8 @@ const menuOpen = computed(() => sidebar?.open.value ?? false)
 
 <template>
   <OnyxNavBar class="app-header" :app-name="t('app.title')">
-    <template #contextArea>
+    <!-- The global context area stays in the bar on mobile, instead of a "more" menu. -->
+    <template #globalContextArea>
       <OnyxIconButton
         v-if="showMenuButton"
         class="app-header__menu"
@@ -38,6 +40,18 @@ const menuOpen = computed(() => sidebar?.open.value ?? false)
 </template>
 
 <style scoped>
+/* Same light grey as the sidebar, so header and sidebar frame the white content area. The extra class
+   beats onyx's white `.onyx-nav-bar` background. */
+.app-header.onyx-nav-bar {
+  background-color: var(--onyx-color-base-neutral-200);
+}
+
+/* onyx's grid margin (64px on desktop, 0 on mobile) would misalign the app name with the sidebar
+   and push it against the screen edge on phones: use one inset at every size instead. */
+.app-header :deep(.onyx-nav-bar__content) {
+  padding-inline: var(--onyx-density-md);
+}
+
 /* The app name: larger, without onyx's divider line and hover/active background box. */
 .app-header :deep(.onyx-nav-bar__app) {
   border-right: none;

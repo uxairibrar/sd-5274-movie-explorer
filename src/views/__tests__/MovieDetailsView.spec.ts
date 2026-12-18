@@ -63,14 +63,14 @@ describe('MovieDetailsView', () => {
     )
   })
 
-  it('lists the director and cast with their names and roles', async () => {
+  it('lists the director and the cast in their own sections', async () => {
     const cast = movies.find((movie) => movie.id === 'inception-2010')?.cast ?? []
     const wrapper = await mountView('inception-2010')
+    const sections = wrapper.findAll('.details__people')
     const people = wrapper.findAll('.details__person')
 
-    expect(wrapper.find('.details__people h3').text()).toBe('Director & cast')
-    expect(people[0]?.text()).toContain('Christopher Nolan')
-    expect(people[0]?.text()).toContain('Director')
+    expect(sections.map((section) => section.find('h3').text())).toEqual(['Director', 'Cast'])
+    expect(sections[0]?.text()).toContain('Christopher Nolan')
     expect(cast.length).toBeGreaterThan(0)
     expect(people).toHaveLength(1 + cast.length)
     expect(people.slice(1).map((person) => person.find('.details__person-name').text())).toEqual(

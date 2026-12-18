@@ -28,8 +28,8 @@ const favorites = useFavoritesStore()
     </EmptyState>
 
     <template v-else>
-      <!-- Not shown on screen, but announced to screen readers when the count changes. -->
-      <p class="favorites__count onyx-visually-hidden" role="status">
+      <!-- Shown above the list and announced to screen readers when the count changes. -->
+      <p class="favorites__count" role="status">
         {{ t('favorites.count', favorites.count) }}
       </p>
       <MovieGrid :movies="favorites.favorites" />
@@ -54,5 +54,9 @@ const favorites = useFavoritesStore()
 
 .favorites__count {
   margin: 0;
+  text-align: center;
+  color: var(--onyx-color-text-icons-neutral-medium);
+  font-size: var(--onyx-font-size-sm, 0.875rem);
+  font-weight: var(--onyx-font-weight-semibold, 600);
 }
 </style>

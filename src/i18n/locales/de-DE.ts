@@ -76,8 +76,6 @@ const deDE: MessageSchema = {
     ratingValue: '{rating} / 10',
     director: 'Regie',
     cast: 'Besetzung',
-    castMember: 'Besetzung',
-    people: 'Regie & Besetzung',
     notFoundTitle: 'Film nicht gefunden',
     notFoundHint:
       'Es gibt keinen Film mit dieser ID. Der Link ist möglicherweise falsch oder veraltet.',
@@ -87,6 +85,7 @@ const deDE: MessageSchema = {
     intro:
       'Deine Lieblingsfilme, in diesem Browser gespeichert. Wähle einen aus, um die Details zu sehen.',
     toggle: 'Favorit: {title}',
+    label: 'Favorit',
     count: '{count} Lieblingsfilm | {count} Lieblingsfilme',
     empty: 'Noch keine Favoriten',
     emptyHint: 'Tippe bei einem Film auf den Stern, um ihn hier zu speichern.',

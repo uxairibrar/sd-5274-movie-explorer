@@ -3,7 +3,7 @@ import type { MovieSummary } from '@/types/movie'
 import MovieCard from './MovieCard.vue'
 
 /**
- * Responsive grid of movie cards (1 to 4 per row by screen size), exposed to screen readers as a
+ * Responsive grid of movie cards (2 to 4 per row by screen size), exposed to screen readers as a
  * list. Cards in a row share the row's height.
  */
 defineProps<{
@@ -21,8 +21,8 @@ defineProps<{
 
 <style scoped>
 /*
- * Equal-width columns by screen size, at onyx's breakpoints:
- * mobile 1, tablet 2, small desktop 3, large desktop 4 cards per row.
+ * Equal-width columns by screen size: 2 cards per row on phones, 3 on tablets and small laptops,
+ * 4 on wide screens. 2 and 4 columns split a results page of 8 into full rows.
  */
 .movie-grid {
   display: grid;
@@ -37,24 +37,19 @@ defineProps<{
   margin: 0 auto;
   padding: 0;
   list-style: none;
-  --movie-grid-columns: 1;
-  --movie-grid-gap: 1.5rem;
-  --movie-card-max-width: 13rem;
+  --movie-grid-columns: 2;
+  --movie-grid-gap: var(--onyx-density-md);
+  --movie-card-max-width: 16rem;
 }
 
 @media (min-width: 577px) {
   .movie-grid {
-    --movie-grid-columns: 2;
-  }
-}
-
-@media (min-width: 993px) {
-  .movie-grid {
     --movie-grid-columns: 3;
+    --movie-grid-gap: 1.5rem;
   }
 }
 
-@media (min-width: 1441px) {
+@media (min-width: 1280px) {
   .movie-grid {
     --movie-grid-columns: 4;
   }
